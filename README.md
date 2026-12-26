@@ -1,12 +1,43 @@
-# Emoción entrevista
-Mide, segundo a segundo y para los dos, la tensión en la voz y en lo dicho en la entrevista de Pedro Rosemblat a Javier Milei (Gelatina, 23/12/2026).
+# Voz y texto en una entrevista
 
-- `docs/index.html`: la web, lista para GitHub Pages, con el video de YouTube como pantalla principal y el rastreo del rostro y de la voz encima. El rastreo pide compartir la propia pestaña (Chrome o Edge de escritorio) y corre en el equipo: no graba ni envía nada. También acepta un archivo de video.
-- `emocion_entrevista.ipynb`: el análisis. Corre en Colab con GPU T4 y genera `resultado.json`.
-- `abrir.bat`: en Windows, doble clic y se abre en Chrome desde la propia computadora.
-- `analisis/`: cálculo, modelos y pruebas. `python -m pytest test_nucleo.py`
-- `web/`: plantilla y pruebas de la página. `python qa_web.py` rearma `docs/index.html` y prueba todo, incluido el rastreo.
+¿Cómo varían el volumen, el tono y el lenguaje de una persona a lo largo de una conversación? Este proyecto permite recorrer la entrevista de Pedro Rosemblat a Javier Milei en Gelatina, del 23 de diciembre de 2026, y volver al video para escuchar cada tramo en contexto.
 
-**No detecta mentiras ni emociones internas.** Compara señales de la voz y del texto con lo habitual de cada persona. El rastreo (MediaPipe Face Landmarker, 478 puntos por cara, y Pose Landmarker para el plano general y los perfiles; Apache 2.0) se ve en vivo sobre la entrevista, con un recorte de cada cara, y no entra en el índice. No mide pulso, pupilas ni sudor.
+[Video original](https://www.youtube.com/watch?v=lRtb_E_ve3k) · [Transcripción de referencia](https://chequeado.com/transcripcion-en-vivo/transcripcion/20261223-153634-cf8d) · [Método y límites](METODOLOGIA.md) · [Notebook](emocion_entrevista.ipynb)
 
-Audio y hablantes de referencia: [Chequeado](https://chequeado.com/transcripcion-en-vivo/transcripcion/20261223-153634-cf8d). La transcripción completa y el audio no se incluyen en el repo.
+![Índice medio por minuto. Dos series con referencia individual en 50 y huecos donde faltan datos.](web/recorrido.svg)
+
+**Cada persona se compara con su propia serie en esta entrevista.** El índice combina cinco señales de voz y texto. El 50 marca la mediana de la serie suavizada. Un valor alto no demuestra nerviosismo, enojo, falta de sinceridad ni el efecto de una pregunta.
+
+## Por qué importa la duración
+
+Los dos máximos por minuto ilustran un límite del promedio. En ambos casos, la estimación se apoya en pocos segundos.
+
+| Voz | Inicio del minuto | Índice medio | Segundos asignados en ese minuto |
+| --- | --- | ---: | ---: |
+| Javier Milei | [0:51:00](https://www.youtube.com/watch?v=lRtb_E_ve3k&t=3060s) | 84 | 5 de 60 |
+| Pedro Rosemblat | [1:49:00](https://www.youtube.com/watch?v=lRtb_E_ve3k&t=6540s) | 90 | 6 de 60 |
+
+La tabla usa el [panel por segundo](analisis/hud.json), que conserva una sola voz cuando hay superposición. El gráfico incluye minutos con al menos tres segundos asignados. Para interpretar un pico, conviene escuchar el intercambio completo y comprobar quién habla.
+
+## Explorar en tu equipo
+
+En Windows, con Python instalado, abrí [abrir.bat](abrir.bat). También podés ejecutar este comando desde la raíz del repositorio y entrar en [localhost:8765](http://localhost:8765/).
+
+```bash
+python -m http.server 8765 --bind 127.0.0.1 --directory docs
+```
+
+La página incluye los datos precalculados. El video se carga desde YouTube. El seguimiento visual es opcional y requiere compartir la pestaña de la entrevista o elegir una copia local sincronizada. Las imágenes del rostro quedan fuera del cálculo.
+
+## Qué se puede revisar
+
+- **16 capítulos** en orden cronológico, con las mismas reglas para ambos participantes.
+- **12 picos y 99 turnos con posibles preguntas** en los [datos de la página](analisis/datos.json). La puntuación, el texto y la asignación de voces pueden contener errores.
+- **14 referencias de contexto** en un [anexo editorial](analisis/chequeo.json). La selección es parcial y queda separada del índice.
+- **Código y pruebas** para [reconstruir la página y revisar el cálculo](METODOLOGIA.md#reproduccion).
+
+Faltan unos 471 segundos del audio de referencia. El proyecto estudia una entrevista y no permite generalizar a otras conversaciones ni evaluar posiciones políticas.
+
+## Correcciones
+
+Si encontrás un error, [abrí una incidencia](https://github.com/All-Aideas/emocion-entrevista/issues/new) con el minuto del video, el dato que observaste, la corrección propuesta y una fuente. Para cambios metodológicos, incluí un caso reproducible que permita revisar el efecto en ambas series.

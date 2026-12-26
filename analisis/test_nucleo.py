@@ -41,7 +41,7 @@ def test_pregunta_mas_tensa():
 def test_preguntas_de_ambos():
     _,tr,s=escena(); tr["txt"]="¿Y vos qué pensás de eso?"; q=n.medir_preguntas(n.unir_turnos(tr),s); assert set(q.pregunto)=={"M","R"}
 def test_exportar(tmp_path):
-    f=n.exportar(str(tmp_path/"r.json"),serie=escena()[2]); assert len(json.load(open(f))["serie"])==1200
+    f=n.exportar(str(tmp_path/"r.json"),serie=escena()[2]); assert len(json.load(open(f, encoding="utf-8"))["serie"])==1200
 def test_ruido_no_parece_tension():
     s=escena()[2]; r=s[(s.quien=="R")].tension; assert (r>80).mean()<.02
 def test_asigna_voces_y_caras():
@@ -82,3 +82,21 @@ def test_picos_solo_si_habla():
 def test_reloj_quita_ruido_y_respeta_cortes():
     # 40 fragmentos de 10 s, hora con ruido de +-4 s y un corte real de 90 s en el 20
     A=np.arange(40)*10.; real=np.where(np.arange(40)>=20,90,0); H=A+real+np.tile([0,4,-4,1,-1],8); t=n.a_reloj_video(pd.DataFrame(dict(ini=A+1,fin=A+9)),dict(audio=A,hora=H),0); e=(t.ini-(A+1)-real).abs(); assert e.max()<=4 and e.mean()<1.5,(e.max(),e.mean())
+
+def test_intercambiar_nombres_conserva_resultados():
+    _, trozos, _ = escena()
+    vacio = pd.DataFrame(columns=["t", "quien", "cara_neg"])
+    nombres = {"M": "R", "R": "M"}
+    original = n.serie_tension(vacio, trozos, ["M", "R"], 0, 600)
+    cambio = trozos.assign(quien=trozos.quien.map(nombres))
+    nuevo = n.serie_tension(vacio, cambio, ["R", "M"], 0, 600)
+    pd.testing.assert_frame_equal(original.assign(quien=original.quien.map(nombres)), nuevo)
+
+
+def test_peso_facial_no_afecta_serie_sin_imagen(monkeypatch):
+    _, trozos, _ = escena()
+    vacio = pd.DataFrame(columns=["t", "quien", "cara_neg"])
+    original = n.serie_tension(vacio, trozos, ["M", "R"], 0, 600)
+    monkeypatch.setitem(n.PESOS, "cara_neg", 0)
+    nuevo = n.serie_tension(vacio, trozos, ["M", "R"], 0, 600)
+    pd.testing.assert_frame_equal(original, nuevo)

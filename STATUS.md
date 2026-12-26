@@ -1,7 +1,13 @@
-# STATUS (26/12/2026)
-- Hecho: entrevista completa procesada en Colab (voz, tono, texto, hablantes).
-- Hecho: pantalla azul nueva. La entrevista es la pantalla principal, con el rastreo encima de los dos; al lado, un recorte en vivo de cada cara, línea de tiempo y minuto a minuto.
-- Hecho: chequeo de 14 datos con fuentes (10 de Milei, 4 de Rosemblat).
-- Artifact privado: slug f4b114ca-efce-44b8-a56f-8ac9f3edb2f9. En claude.ai no se puede mostrar YouTube: se ven los datos y un enlace.
-- Pruebas: 23 del cálculo y la prueba web pasan. El rastreo se probó capturando la pestaña con un video de prueba de tres planos (general, camisa celeste, remera negra), no con el YouTube real.
-- Falta: activar GitHub Pages desde `/docs` (exige repo público o plan pago; lo decide César) y probar con el YouTube real.
+# Estado de verificación
+
+Revisión del 26 de diciembre de 2026.
+
+| Componente | Alcance del control |
+| --- | --- |
+| Cálculo | Pruebas locales de segmentación, asignación, escala, reloj, picos y ventanas, con datos de prueba. |
+| Publicación | Coherencia entre el notebook y sus fuentes, agregados por minuto, referencias, figura y archivo HTML. |
+| Interfaz | Chrome en escritorio y anchos de pantalla móvil. Reproductor y consultas libres simulados. Se contempla una carga fallida de YouTube. |
+| Procesamiento completo | Los JSON proceden de una ejecución previa. Esta revisión no volvió a descargar el audio ni ejecutó los modelos en GPU. |
+| Seguimiento visual | Se registró una prueba histórica con un video de tres planos. Queda pendiente comprobar el seguimiento con la emisión original integrada en la página. |
+
+Los controles técnicos no aportan validación psicológica ni miden el sesgo de los modelos. Las instrucciones para repetirlos se encuentran en [METODOLOGIA.md](METODOLOGIA.md#reproduccion).

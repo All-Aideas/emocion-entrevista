@@ -1,20 +1,25 @@
-# BITÁCORA
-## 26/12/2026
-- Creado el notebook.
-- La QA detectó que el índice por percentil inflaba el ruido de los tramos tranquilos. Se cambió por una escala en desvíos propios y se agregó una prueba.
-- El navegador en la nube no conecta con Colab; el Chrome de César sí.
-- YouTube rechazó la descarga (403). Se usó el audio público de Chequeado: faltan 471 s.
-- faster-whisper falló por PyAV y CUDA 12. Se pasó a openai-whisper, el del cuaderno anterior de César.
-- Voces: 99,9% (Milei) y 100% (Rosemblat) de acierto en tramos no vistos.
-- Los picos caían en silencios por el suavizado. Se limitaron a cuando la persona habla.
-- Desfase con YouTube: 11,7 s, verificado en tres frases (error de unos 2 s).
-- Proyecto renombrado a Emoción entrevista.
-- El video entra incrustado con el reproductor oficial en vez de descargarse.
-- La transcripción completa queda fuera del repo público.
-- Sumado el chequeo de datos (`analisis/chequeo.py`). Etiquetas neutras: coincide, coincide en parte, no coincide, en discusión.
-- Límite conocido: cuando los dos se pisan, alguna frase queda asignada al otro (por ejemplo, 2:15:07).
-- Rediseño completo pedido por César: azul, video principal, rastreo sobre el video, minuto a minuto.
-- Error grave corregido en `a_reloj_video`: el final de cada frase se convertía dos veces y quedaba hasta 111 s corrido. Afectaba índice, picos, promedios y preguntas publicados antes. La conclusión cambió: a Milei lo tensó más Lali, no ANDIS. Prueba nueva: la frase conserva su duración.
-- La hora de cada fragmento traía unos 2 s de ruido. Se filtra sin tocar los cortes reales, con su prueba.
-- César no veía la entrevista como pantalla principal. Se quitaron los paneles que la tapaban, se sumó el seguimiento del cuerpo (caras chicas y de perfil en el plano general) y un recorte en vivo por persona.
-- "Fuera de su base" ya no usa el giro de la cabeza: cambiaba con cada cámara.
+# Bitácora técnica
+
+## 26 de diciembre de 2026
+
+### Procesamiento del audio
+
+- Se usó el audio de referencia de Chequeado y se estimó una diferencia acumulada de 471 segundos respecto del video. El ajuste inicial de 11,7 segundos se obtuvo contrastando tres frases. La incertidumbre observada fue de aproximadamente dos segundos en esos puntos.
+- Se adoptó Whisper para la transcripción y se contrastó la atribución de voces en fragmentos de un único hablante de la misma grabación. La superposición sigue siendo una fuente de error. Un ejemplo para revisión manual se ubica alrededor de 2:15:07.
+- Se reemplazó la escala de percentiles por una transformación centrada y robusta. Se restringió la selección de picos a segundos con señal observada.
+
+### Corrección del reloj
+
+Una versión inicial de `a_reloj_video` utilizaba la hora de inicio ya convertida para corregir el final de cada frase. El error llegó a desplazar finales hasta 111 segundos y afectaba series, picos, medias y ventanas de preguntas. Esas versiones previas no son aptas para interpretar resultados.
+
+Se pasó a usar la misma corrección para los dos extremos y se incorporó una mediana móvil para reducir fluctuaciones. Las pruebas comprueban la duración de las frases y la conservación de saltos de reloj. Se sincronizó el código embebido en el notebook con la versión corregida.
+
+### Presentación y revisión
+
+- La vista inicial muestra el principio del video. Los capítulos, picos y turnos interrogativos se recorren en orden temporal.
+- El panel por segundo deja vacíos los valores sin voz asignada. El acumulado se obtiene de los segundos asignados, en lugar de atribuir cinco segundos completos a cada bloque con datos parciales.
+- Se separaron las referencias documentales del índice y del asistente. Se retiraron las etiquetas de veredicto.
+- Se consolidaron dos variantes de pesos equivalentes. Se añadió una prueba de invariancia ante el intercambio de nombres y otra para la entrada facial vacía.
+- Se separaron la generación de la web, las pruebas de interfaz y la prueba optativa con captura. Los datos de voz y texto de esta edición se conservaron.
+
+[Volver al método](METODOLOGIA.md)
