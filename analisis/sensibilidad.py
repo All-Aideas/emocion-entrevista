@@ -4,12 +4,12 @@ os.environ['SIN_TEXTO']='1';os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np,pandas as pd
 with contextlib.redirect_stdout(io.StringIO()):
     import nucleo,informe
-B=dict(nucleo.PESOS);SE=[k for k in B if k!='cara_neg'];t0=sum(B[k] for k in SE)
+B=dict(nucleo.PESOS);SE=list(B);t0=sum(B[k] for k in SE)
 print('pesos efectivos',{k:round(B[k]/t0*100) for k in SE})
 def corre(w):
     nucleo.PESOS.clear();nucleo.PESOS.update(w)
     with contextlib.redirect_stdout(io.StringIO()):
-        S=nucleo.serie_tension(pd.DataFrame(columns=["t","quien","cara_neg"]),informe.T,["Milei","Rosemblat"],0,8455);P=nucleo.picos(S,7,60)
+        S=nucleo.serie_tension(informe.T,["Milei","Rosemblat"],0,8455);P=nucleo.picos(S,7,60)
     S["cap"]=S.t.map(informe.cap);h=S[S.cobertura>0];g=h.groupby(["quien","cap"]).tension.agg(["mean","size"]);g=g[g["size"]>=60]["mean"]
     return S,P,g
 S0,P0,g0=corre(B);print(P0[['quien','t','tension']].to_string());print(g0.unstack(0).round(1).to_string())

@@ -1,4 +1,4 @@
-serie = serie_tension(pd.DataFrame(columns=["t", "quien", "cara_neg"]), trozos, ["Milei", "Rosemblat"], T0, meta[-1]["fin"])
+serie = serie_tension(trozos, ["Milei", "Rosemblat"], T0, meta[-1]["fin"])
 turnos = unir_turnos(trozos); pic = picos(serie, 12); preg = medir_preguntas(turnos, serie)
 assert serie.tension.dropna().between(0, 100).all() and set(turnos.quien) == {"Milei", "Rosemblat"}, "QA: resultado inválido"
 exportar("resultado.json", serie=serie[["t", "quien", "tension", "acumulado", "volumen", "tono", "voz_activacion", "voz_neg", "texto_neg"]], turnos=turnos, picos=pic, preguntas=preg,

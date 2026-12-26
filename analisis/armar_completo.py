@@ -1,10 +1,10 @@
-"""Une el rastreo completo y corta el video en partes de un minuto, sin volver a comprimirlo.
-  python armar_completo.py VIDEO CARPETA [video]    lee r*.pkl, keys.txt, cortes.txt y a.raw; deja completo/v000.mp4, completo/r000.json e indice.json
+"""Une el rastreo completo y corta el video en partes de un minuto, sin volver a comprimirlo. Lo llama completo.py.
+  python armar_completo.py VIDEO INTERMEDIOS DESTINO
 Cada cara: 478 puntos en 128 niveles por eje, relativos a su recuadro, como diferencia con el cuadro anterior y comprimidos (z). Los cortes de camara van en x para no mezclar dos planos."""
 import base64, gzip, json, pathlib, pickle, subprocess, sys
 import numpy as np
 from rastreo import CM, ENT, W, H
-video, C = sys.argv[1], pathlib.Path(sys.argv[2]); O = C / "completo"; O.mkdir(exist_ok=True); FIN = 8454.8
+video, C = sys.argv[1], pathlib.Path(sys.argv[2]); O = pathlib.Path(sys.argv[3]); O.mkdir(parents=True, exist_ok=True); FIN = 8454.8
 def p8(p):
     a, b = p.min(0), p.max(0); return [round(float(v) * ENT) for v in (*a, *b)], base64.b64encode((np.round((p - a) / np.maximum(b - a, 1e-6) * 127).astype("uint8") * 2).tobytes()).decode()
 def empaca(fr):
@@ -32,7 +32,6 @@ while FIN - ini[-1] > 85:
     k = keys[(keys > ini[-1] + 42) & (keys < ini[-1] + 75)]; ini.append(float(min(k, key=vol)))   # corta en el momento mas silencioso
 fin = ini[1:] + [FIN]; I = []
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-map", "0:v:0", "-map", "0:a:0", "-c", "copy", "-f", "segment", "-segment_times", ",".join(f"{x - .01:.3f}" for x in ini[1:]), "-reset_timestamps", "1", "-segment_format", "mp4", "-segment_format_options", "movflags=+faststart", str(O / "v%03d.mp4")], check=True)
-if len(sys.argv) > 3: print("[OK] partes", len(ini)); sys.exit()   # "video": solo corta
 R = [z for f in sorted(C.glob("r*.pkl")) for z in pickle.load(open(f, "rb"))]; T = np.array([z[0] for z in R]); assert (np.diff(T) > 0).all() and np.diff(T).max() < .4, np.diff(T).max()
 # huecos de hasta 1 s sin nadie detectado: se sacan y la pagina une la pose anterior con la siguiente
 lleno = np.array([any(x["q"] or x["cara"] for x in r) for _, r in R]); val = np.flatnonzero(lleno); quedan = [k for k in range(len(R)) if lleno[k] or (j := np.searchsorted(val, k)) in (0, len(val)) or T[val[j]] - T[val[j - 1]] > 1.2]

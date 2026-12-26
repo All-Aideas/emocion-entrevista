@@ -54,17 +54,6 @@ def comparar_voces(trozos, ref):
         for r in trozos[(trozos.ini >= a) & (trozos.fin <= b) & ~trozos.voz_dudosa].itertuples(): tot += r.n; bien += r.n * (r.quien in q)
     print(f"  coincidencia con Chequeado: {bien/max(tot,1):.1%} de {tot} palabras"); return bien / max(tot, 1)
 
-def leer_cuadros(video, fps=2, ancho=1280, alto=720, inicio=0, dur=None):
-    """Genera (segundo, cuadro BGR) sin cargar el video en memoria."""
-    c = ["ffmpeg", "-v", "error", "-ss", str(inicio), "-i", video]
-    if dur: c += ["-t", str(dur)]
-    vf = f"fps={fps},scale={ancho}:{alto}:force_original_aspect_ratio=decrease,pad={ancho}:{alto}:(ow-iw)/2:(oh-ih)/2"
-    p = subprocess.Popen(c + ["-an", "-vf", vf, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
-    n = ancho * alto * 3; i = 0
-    while len(b := p.stdout.read(n)) == n:
-        yield inicio + i / fps, np.frombuffer(b, np.uint8).reshape(alto, ancho, 3); i += 1
-    if p.wait() != 0: raise RuntimeError("ffmpeg no pudo leer el video")
-
 @paso
 def armar_trozos(palabras, pausa=0.35, maximo=6.0):
     """palabras: [{ini, fin, txt}] -> trozos cortos, cada uno de una sola voz probable."""
@@ -95,16 +84,15 @@ def z_propio(s):
     if not np.isfinite(mad) or mad < 1e-9: return s * 0.0
     return ((s - med) / mad).clip(-4, 4)
 
-PESOS = {"cara_neg": .25, "volumen": .15, "tono": .10, "voz_activacion": .25, "voz_neg": .10, "texto_neg": .15}
+# Partes de cada senal en el indice, sobre 15: 20%, 13%, 33%, 13% y 20%. Las elegimos nosotros; ver sensibilidad.py
+PESOS = {"volumen": 3 / 15, "tono": 2 / 15, "voz_activacion": 5 / 15, "voz_neg": 2 / 15, "texto_neg": 3 / 15}
 
 @paso
-def serie_tension(caras, trozos, personas, t0, t1, suav=7):
+def serie_tension(trozos, personas, t0, t1, suav=7):
     """Una fila por segundo y persona. tension 0-100, donde 50 es lo habitual de esa persona."""
     out = []; idx = np.arange(int(t0), int(np.ceil(t1)))
     for p in personas:
-        d = pd.DataFrame(index=idx); c = caras[caras.quien == p]
-        d["cara_neg"] = c.groupby(c.t.astype(int)).cara_neg.mean().reindex(idx)
-        V = [k for k in PESOS if k != "cara_neg"]
+        d = pd.DataFrame(index=idx); V = list(PESOS)
         for k in V: d[k] = np.nan
         for r in trozos[trozos.quien == p].itertuples():
             m = (idx >= int(r.ini)) & (idx <= int(r.fin))
@@ -166,23 +154,6 @@ def asignar_voces(trozos, entrevistador="Rosemblat", entrevistado="Milei"):
     e = int(g.idxmax()); print(f"  preguntas cada 100 palabras: {g.round(2).to_dict()}")
     if g.max() < 1.5 * g.min(): print("  [ATENCION] diferencia chica: revisar nombres con el texto")
     return {e: entrevistador, 1 - e: entrevistado}
-
-@paso
-def asignar_caras(caras, trozos):
-    """La cara cuya boca se mueve mas (o esta mas en camara) cuando habla una voz, es de esa voz."""
-    seg = pd.Series(index=np.arange(int(trozos.ini.min()), int(trozos.fin.max()) + 1), dtype=object)
-    for r in trozos[~trozos.voz_dudosa].itertuples(): seg.loc[int(np.ceil(r.ini)):int(r.fin)] = r.quien
-    c = caras[~caras.cara_dudosa].assign(habla=lambda d: d.t.astype(int).map(seg)).dropna(subset=["habla"])
-    P = sorted(trozos.quien.unique()); total = seg.value_counts()
-    def puntos(k, p):
-        a, b = c[(c.cara == k) & (c.habla == p)], c[(c.cara == k) & (c.habla != p)]
-        mov = (a.mov.mean() - b.mov.mean()) / (c.mov.std() + 1e-9)
-        pres = a.t.nunique() / total[p] - b.t.nunique() / max(total.sum() - total[p], 1)
-        return np.nan_to_num(mov) + np.nan_to_num(pres)
-    r = puntos(0, P[0]) + puntos(1, P[1]) - puntos(0, P[1]) - puntos(1, P[0])
-    print(f"  evidencia cara-voz: {r:.2f} (signo = asignacion, cerca de 0 = dudosa)")
-    if abs(r) < .2: print("  [ATENCION] asignacion de caras dudosa")
-    return {0: P[0], 1: P[1]} if r >= 0 else {0: P[1], 1: P[0]}
 
 @paso
 def voces_por_ejemplo(E, trozos, ref, margen=.05):

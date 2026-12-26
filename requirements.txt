@@ -1,5 +1,4 @@
+# Para reproducir.py y las pruebas del calculo
 numpy>=2.0
 pandas>=2.2
 pytest
-opencv-python-headless
-soundfile

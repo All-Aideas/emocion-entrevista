@@ -1,13 +1,12 @@
 import io, contextlib, json, numpy as np, pandas as pd, nucleo
 with contextlib.redirect_stdout(io.StringIO()):
     from informe import *
-    base=dict(nucleo.PESOS); vac=pd.DataFrame(columns=["t","quien","cara_neg"]); rk={}
+    base=dict(nucleo.PESOS); rk={}
     def medias(w):
-        nucleo.PESOS.clear(); nucleo.PESOS.update(w); s=serie_tension(vac,T,["Milei","Rosemblat"],0,8455); s["cap"]=s.t.map(cap); s=s[s.cobertura>0]
+        nucleo.PESOS.clear(); nucleo.PESOS.update(w); s=serie_tension(T,["Milei","Rosemblat"],0,8455); s["cap"]=s.t.map(cap); s=s[s.cobertura>0]
         g=s.groupby(["quien","cap"]).tension.agg(["mean","size"]); return g[g["size"]>=30]["mean"]
     rk["elegidos"]=medias(base)
-    for k in base:
-        if k!="cara_neg": rk["sin "+k]=medias({a:b for a,b in base.items() if a!=k})
+    for k in base: rk["sin "+k]=medias({a:b for a,b in base.items() if a!=k})
     rk["solo voz"]=medias({k:v for k,v in base.items() if k!="texto_neg"}); rk["iguales"]=medias({k:1 for k in base})
     nucleo.PESOS.clear(); nucleo.PESOS.update(base)
 if __name__=="__main__":

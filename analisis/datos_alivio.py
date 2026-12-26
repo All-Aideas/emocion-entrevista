@@ -34,8 +34,8 @@ if __name__ == "__main__":
     if T.txt.str.len().sum(): json.dump(D, open("alivio.json", "w"), ensure_ascii=False, indent=1)
     for k in ("calma", "positivo"): [print(k, x) for x in D[k]]
     print("ALIVIO", [(f["de"], f["a"], f["M"], f["R"]) for f in D["alivio"]])
-    base = dict(nucleo.PESOS); vac = pd.DataFrame(columns=["t", "quien", "cara_neg"])
-    for n, w in [("sin " + k, {a: b for a, b in base.items() if a != k}) for k in base if k != "cara_neg"] + [("iguales", {k: 1 for k in base})]:
+    base = dict(nucleo.PESOS)
+    for n, w in [("sin " + k, {a: b for a, b in base.items() if a != k}) for k in base] + [("iguales", {k: 1 for k in base})]:
         nucleo.PESOS.clear(); nucleo.PESOS.update(w)
-        with contextlib.redirect_stdout(io.StringIO()): r = sorted(alivio(serie_tension(vac, T, list(P2), 0, 8455)), key=baja, reverse=True)
+        with contextlib.redirect_stdout(io.StringIO()): r = sorted(alivio(serie_tension(T, list(P2), 0, 8455)), key=baja, reverse=True)
         print(n.ljust(20), [(f["a"], baja(f)) for f in r[:3]])

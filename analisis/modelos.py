@@ -1,9 +1,6 @@
 """Pasos con modelos de IA (Colab con GPU)."""
-import os, urllib.request
-import numpy as np, pandas as pd, cv2
-from nucleo import paso, leer_cuadros
-
-ZOO = "https://github.com/opencv/opencv_zoo/raw/main/models/"
+import numpy as np, pandas as pd
+from nucleo import paso
 
 @paso
 def transcribir(wav, dispositivo="cuda"):
@@ -43,40 +40,6 @@ def carga_texto(trozos, dispositivo=0):
     p = pipeline("text-classification", model="pysentimiento/robertuito-sentiment-analysis", top_k=None, device=dispositivo, truncation=True, max_length=128)
     t = trozos.copy()
     t["texto_neg"] = [next(x["score"] for x in r if x["label"] == "NEG") for r in p(t.txt.tolist(), batch_size=32)]; return t
-
-@paso
-def analizar_rostros(video, fps=2, inicio=0, dur=None, carpeta="modelos"):
-    """Por cuadro: caja del rostro (0-1, sirve para la capa sobre el video), identidad y emocion aparente."""
-    from sklearn.cluster import KMeans
-    from hsemotion_onnx.facial_emotions import HSEmotionRecognizer
-    os.makedirs(carpeta, exist_ok=True); f = {}
-    for k, u in dict(det="face_detection_yunet/face_detection_yunet_2023mar.onnx", rec="face_recognition_sface/face_recognition_sface_2021dec.onnx").items():
-        f[k] = os.path.join(carpeta, os.path.basename(u))
-        if not os.path.exists(f[k]): urllib.request.urlretrieve(ZOO + u, f[k])
-    det = cv2.FaceDetectorYN.create(f["det"], "", (1280, 720), .8); rec = cv2.FaceRecognizerSF.create(f["rec"], "")
-    emo = HSEmotionRecognizer("enet_b0_8_best_afew"); filas, E, bocas = [], [], []
-    for t, im in leer_cuadros(video, fps, inicio=inicio, dur=dur):
-        _, caras = det.detect(im)
-        for c in (caras if caras is not None else []):
-            x, y, w, h = [int(v) for v in c[:4]]; x, y = max(x, 0), max(y, 0); rec_im = im[y:y + h, x:x + w]
-            if w < 45 or h < 45 or rec_im.size == 0: continue
-            _, s = emo.predict_emotions(cv2.cvtColor(rec_im, cv2.COLOR_BGR2RGB), logits=False)
-            al = rec.alignCrop(im, c); bocas.append(cv2.cvtColor(al[76:110, 30:82], cv2.COLOR_BGR2GRAY)); e = rec.feature(al).ravel(); E.append(e / np.linalg.norm(e))
-            q = {n.lower(): float(v) for n, v in zip(emo.idx_to_class.values(), s)}
-            filas.append(dict(t=t, x=x / 1280, y=y / 720, w=w / 1280, h=h / 720, **q))
-        if t % 60 == 0: print(f"\r  rostros hasta {t/60:.0f} min", end="", flush=True)
-    print()
-    if len(filas) < 10: raise RuntimeError("Casi no se detectaron rostros: revisar el video")
-    d = pd.DataFrame(filas); E = np.array(E); km = KMeans(2, n_init=10, random_state=0).fit(E)
-    d["cara"] = km.labels_; dist = np.sort(km.transform(E), axis=1)
-    d["cara_dudosa"] = dist[:, 0] > .95   # terceros en cuadro o perfiles
-    d["cara_neg"] = d[["anger", "contempt", "disgust"]].sum(axis=1)
-    # movimiento de boca entre cuadros seguidos de la misma cara (para saber quien habla)
-    d["mov"] = np.nan; ult = {}
-    for i, (k, t) in enumerate(zip(d.cara, d.t)):
-        if k in ult and 0 < t - d.t[ult[k]] <= 1.01 / fps: d.loc[i, "mov"] = cv2.absdiff(bocas[i], bocas[ult[k]]).mean()
-        ult[k] = i
-    print(f"  rostros por persona: {d.cara.value_counts().to_dict()} | dudosos: {d.cara_dudosa.mean():.0%}"); return d
 
 @paso
 def tono_emocional(wav, trozos, dispositivo="cuda"):

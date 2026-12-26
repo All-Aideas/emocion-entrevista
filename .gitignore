@@ -1,11 +1,13 @@
+# datos con la transcripcion completa
 analisis/resultado.json
 analisis/preguntas.json
-__pycache__/
-.pytest_cache/
-web/index.html
-*.png
+# video, audio y archivos intermedios
+docs/completo/
+salida/
 *.mp4
 *.mp3
 *.wav
-*.mp4
 *.pkl
+*.png
+__pycache__/
+.pytest_cache/
