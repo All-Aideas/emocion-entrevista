@@ -25,3 +25,11 @@
 - Otra IA rehízo `main` con un diseño sobrio. Esta versión quedó en la rama `pantalla-azul` hasta que César elija.
 - Con el archivo original se midió el desfase real de los datos: entre 1 y 4 s según el tramo. Se alineó contra el sonido y aparecieron los 17 cortes del audio de Chequeado. Un pico se movió 34 s (0:51:02 a 0:51:36). Las conclusiones no cambiaron.
 - Rastreo offline con MediaPipe (`analisis/rastreo.py`): nombres correctos en los 26 cuadros revisados a ojo.
+
+## 26/12/2026 · Reproductor desde el comienzo
+
+- El video del artifact arranca en 0:00:00 (primer minuto) y sigue con los 15 momentos. No está la entrevista completa: son 6:19 de fragmentos.
+- Controles sobre el video: reproducir, pausar, −5 y +5 segundos, sonido, tiempo, barra de avance y pantalla completa. Teclas: espacio, K, M, F y flechas.
+- Sonido activado por defecto. Si el navegador lo bloquea, se activa con el primer toque.
+- Cada fragmento se baja entero antes de reproducirse, para que adelantar y retroceder funcione siempre.
+- QA web 1 a 9 y `reproducir.py`: bien. Artifact, versión 1798296719-ab44.
