@@ -1,0 +1,13 @@
+# BITÁCORA
+## 26/12/2026
+- Creado el notebook.
+- La QA detectó que el índice por percentil inflaba el ruido de los tramos tranquilos. Se cambió por una escala en desvíos propios y se agregó una prueba.
+- El navegador en la nube no conecta con Colab; el Chrome de César sí.
+- YouTube rechazó la descarga (403). Se usó el audio público de Chequeado: faltan 471 s.
+- faster-whisper falló por PyAV y CUDA 12. Se pasó a openai-whisper, el del cuaderno anterior de César.
+- Voces: 99,9% (Milei) y 100% (Rosemblat) de acierto en tramos no vistos.
+- Los picos caían en silencios por el suavizado. Se limitaron a cuando la persona habla.
+- Desfase con YouTube: 11,7 s, verificado en tres frases (error de unos 2 s).
+- Proyecto renombrado a Emoción entrevista.
+- El video entra incrustado con el reproductor oficial en vez de descargarse.
+- La transcripción completa queda fuera del repo público.

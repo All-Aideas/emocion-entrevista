@@ -1,0 +1,9 @@
+analisis/resultado.json
+analisis/preguntas.json
+__pycache__/
+.pytest_cache/
+web/index.html
+*.png
+*.mp4
+*.mp3
+*.wav
