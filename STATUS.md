@@ -7,4 +7,4 @@
 - El artifact acepta un archivo de video y lo rastrea ahí mismo. Con link público, Claude no entrega los modelos y ese rastreo no carga: para compartir completo hace falta la web.
 - El video real de YouTube carga en localhost. Falta revisar el rastreo sobre la entrevista real.
 - Pruebas: 23 del cálculo y la prueba web pasan. El rastreo se probó capturando la pestaña con un video de prueba de tres planos (general, camisa celeste, remera negra), no con el YouTube real.
-- Falta: activar GitHub Pages desde `/docs` (exige repo público o plan pago; lo decide César) y probar con el YouTube real.
+- Web: proyecto de Firebase `emocion-entrevista` creado (sin Analytics ni Gemini). Falta publicar con `publicar.bat`: Cloud Shell no recibió la credencial.

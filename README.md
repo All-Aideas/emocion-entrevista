@@ -43,6 +43,9 @@ Con la página abierta en `http://localhost:8765/?grabar=16`, el botón recorre 
 
 El rostro (MediaPipe Face Landmarker, 478 puntos, y Pose Landmarker para el plano general) se ve en vivo y no entra en el índice. No mide pulso, pupilas ni sudor. Quién es quién sale de dónde está sentado cada uno y de la ropa, sin reconocimiento facial.
 
+## Publicar
+En Windows, doble clic en `publicar.bat`. Sube `docs/` a https://emocion-entrevista.web.app con Firebase Hosting.
+
 ## Límites
 - Faltan unos 8 minutos que no están en el audio disponible.
 - Los tiempos pueden correrse unos 2 segundos. Cuando los dos se pisan, alguna frase puede quedar asignada al otro.
