@@ -59,7 +59,7 @@ El [análisis de sensibilidad](analisis/datos_pagina.py) permite examinar siete 
 
 ## Seguimiento visual y privacidad
 
-La versión pública reproduce YouTube y muestra una vista previa estática. Los 68 puntos por cara se obtuvieron una vez con face-api.js 0.22.2 sobre los recortes izquierdo y derecho de la portada de Gelatina. Están en la plantilla. No hay acceso a cámara ni captura de pantalla.
+La versión pública reproduce YouTube y sincroniza el panel de voz con el reloj de la entrevista. Las barras muestran volumen relativo por segundo. Los primeros nueve segundos carecen de voz asignada. Las vistas de máscara y recortes solo se muestran al cargar el video procesado.
 
 Para el seguimiento sincronizado, colocar una copia autorizada de la entrevista en `docs/entrevista.mp4`, con frecuencia constante, el montaje original y el mismo inicio. Usar Python 3.12 y ejecutar desde la raíz
 
@@ -98,7 +98,7 @@ python -m pytest -q analisis
 python web/qa_web.py
 ```
 
-La prueba de interfaz usa el modo de portada y simula el reproductor de YouTube.
+La prueba de interfaz usa el modo de YouTube y simula el reproductor de YouTube.
 
 **Recalcular desde el audio** es un proceso distinto. Usá una sesión nueva de Google Colab con GPU para ejecutar [el notebook](emocion_entrevista.ipynb). Descargá `resultado.json` desde los archivos de esa sesión y guardalo localmente en `analisis/`. Ese archivo contiene texto completo y está excluido de Git. Desde la raíz, ejecutá los siguientes pasos.
 

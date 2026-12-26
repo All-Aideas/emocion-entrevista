@@ -1,4 +1,4 @@
-"""Pruebas de la portada, reproducción y navegación sin captura de pantalla."""
+"""Pruebas de voz, reproducción y navegación sin captura de pantalla."""
 import argparse
 import functools
 import http.server
@@ -57,7 +57,12 @@ with sync_playwright() as p:
     assert g.evaluate("_id") == "lRtb_E_ve3k" and g.evaluate("_start") == 0
     assert g.locator("#donde").inner_text().startswith("0:00:00")
     assert g.locator(".tri section").count() == 3
-    assert g.locator("#marked").is_visible()
+    assert g.locator("#marked").is_hidden()
+    assert g.locator("#faces").is_hidden()
+    assert "9 segundos" in g.locator("#voiceNote").inner_text()
+    g.locator("#buscar").evaluate("(e)=>{e.value=9;e.dispatchEvent(new Event('input'))}")
+    assert g.locator("#oq").inner_text()=="Rosemblat"
+    assert g.locator("#nivel rect").count()==10
     assert g.locator(".pair canvas").count() == 2
     assert not g.locator("#vivo,#switchMask,#activate").count()
     g.locator(".mr").first.locator("i").nth(51).click()
@@ -112,3 +117,4 @@ with sync_playwright() as p:
     sv.server_close()
     assert not er, er
     print("Pruebas de interfaz completas.")
+

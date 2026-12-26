@@ -27,7 +27,7 @@ En Windows, con Python instalado, abrí [abrir.bat](abrir.bat). También podés 
 python -m http.server 8765 --bind 127.0.0.1 --directory docs
 ```
 
-La [web publicada](https://voz-y-texto-entrevista.velvetpepper32.chatgpt.site) tiene tres vistas. En la versión con YouTube, la malla y los recortes se muestran sobre la portada estática. La voz y el texto siguen el tiempo del video. Para sincronizar las tres vistas con una copia autorizada, consultá el [procesamiento único](METODOLOGIA.md#seguimiento-visual-y-privacidad).
+La [web publicada](https://voz-y-texto-entrevista.velvetpepper32.chatgpt.site) reproduce YouTube y sincroniza el panel de voz y texto. La primera voz asignada aparece en el segundo 9. Para obtener el video con máscara, el original y los recortes sincronizados, consultá el [procesamiento único](METODOLOGIA.md#seguimiento-visual-y-privacidad).
 
 ## Qué se puede revisar
 
