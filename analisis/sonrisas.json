@@ -1,0 +1,83 @@
+{
+ "total": {
+  "M": 15,
+  "R": 1
+ },
+ "seg": {
+  "M": 5937,
+  "R": 909
+ },
+ "tema": {
+  "M": {
+   "Apertura": 18,
+   "Jubilados": 14,
+   "Economía y guerra": 21,
+   "Amas de casa": 17,
+   "ANDIS y Karina Milei": 19,
+   "Casta y Justicia": 10,
+   "Patria": 33,
+   "Caso $Libra": 8,
+   "Malvinas": 6,
+   "Estados Unidos": 8,
+   "Recesión": 14,
+   "YPF": 20,
+   "Elecciones 2027": 4,
+   "Victoria Villarruel": 19,
+   "Lali": 20
+  },
+  "R": {
+   "Apertura": 2,
+   "Jubilados": 1,
+   "Economía y guerra": 1,
+   "Amas de casa": 3,
+   "ANDIS y Karina Milei": 1,
+   "Casta y Justicia": 3,
+   "Caso $Libra": 0,
+   "Malvinas": 0,
+   "Estados Unidos": 3,
+   "Recesión": 1,
+   "YPF": 2,
+   "Victoria Villarruel": 3,
+   "Lali": 0
+  }
+ },
+ "momentos": [
+  {
+   "q": "M",
+   "t": 1352,
+   "v": 63,
+   "cap": "Economía y guerra"
+  },
+  {
+   "q": "M",
+   "t": 7152,
+   "v": 60,
+   "cap": "YPF"
+  },
+  {
+   "q": "M",
+   "t": 8032,
+   "v": 58,
+   "cap": "Lali"
+  },
+  {
+   "q": "R",
+   "t": 2600,
+   "v": 14,
+   "cap": "Amas de casa"
+  },
+  {
+   "q": "R",
+   "t": 3680,
+   "v": 11,
+   "cap": "Casta y Justicia"
+  },
+  {
+   "q": "R",
+   "t": 2920,
+   "v": 10,
+   "cap": "Amas de casa"
+  }
+ ],
+ "palermo": 33
+}

@@ -99,7 +99,7 @@ PESOS = {"cara_neg": .25, "volumen": .15, "tono": .10, "voz_activacion": .25, "v
 
 @paso
 def serie_tension(caras, trozos, personas, t0, t1, suav=7):
-    """Una fila por segundo y persona. 'tension' es el nombre histórico del índice relativo (0 a 100)."""
+    """Una fila por segundo y persona. tension 0-100, donde 50 es lo habitual de esa persona."""
     out = []; idx = np.arange(int(t0), int(np.ceil(t1)))
     for p in personas:
         d = pd.DataFrame(index=idx); c = caras[caras.quien == p]
@@ -148,11 +148,11 @@ def medir_preguntas(turnos, serie, previo=60, minimo=4, ventana=90, habla_min=8)
     return pd.DataFrame(out, columns=C).sort_values("durante", ascending=False).reset_index(drop=True)
 
 @paso
-def a_reloj_video(trozos, reloj, desfase):
+def a_reloj_video(trozos, reloj, desfase, suavizar=True):
     """Pasa los tiempos del audio de Chequeado (sin las partes que no publico) al reloj del video."""
     A, H = np.array(reloj["audio"]), np.array(reloj["hora"], dtype=float); t = trozos.copy()
     # la hora de cada fragmento viene con unos segundos de ruido; el atraso real solo cambia donde falta audio
-    H = A + pd.Series(H - A).rolling(7, center=True, min_periods=1).median().to_numpy() if len(A) > 7 else H
+    H = A + pd.Series(H - A).rolling(7, center=True, min_periods=1).median().to_numpy() if suavizar and len(A) > 7 else H
     k = np.clip(np.searchsorted(A, trozos["ini"], side="right") - 1, 0, len(A) - 1); corr = H[k] - A[k] + desfase
     for c in ("ini", "fin"): t[c] = trozos[c] + corr   # la misma correccion para los dos: la frase conserva su duracion
     if not np.allclose(t.fin - t.ini, trozos.fin - trozos.ini): raise ValueError("el cambio de reloj altero la duracion de las frases")
@@ -214,6 +214,6 @@ def voces_por_ejemplo(E, trozos, ref, margen=.05):
 @paso
 def exportar(ruta, **tablas):
     j = {k: json.loads(v.round(3).to_json(orient="records", force_ascii=False)) for k, v in tablas.items()}
-    j["aviso"] = "Índice exploratorio de voz y texto. La referencia es individual y se limita a esta entrevista. No permite inferir emociones ni veracidad."
+    j["aviso"] = "Mide senales observables frente a lo habitual de cada persona. No detecta mentiras ni emociones internas."
     with open(ruta, "w", encoding="utf-8") as f: json.dump(j, f, ensure_ascii=False)
     return ruta

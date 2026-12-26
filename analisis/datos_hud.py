@@ -20,4 +20,4 @@ for m in range(N//60+1):
         f[p[0]]=[round(np.mean([ten[t] for t in i])),round(np.mean(h)) if h else 0,round(w.n/w.d*60) if w is not None else 0,len(i)]
     M.append(f)
 json.dump(dict(q="".join(c or "-" for c in q),ten=ten,vol=vol,hz=hz,act=act,neg=neg,min=M),open("hud.json","w"),separators=(",",":"))
-print(len(M), "minutos", pd.Series(q).value_counts().to_dict())
+print(len(M),"minutos",len(open("hud.json").read())//1000,"KB",M[50],pd.Series(q).value_counts().to_dict(), [ (m,x["M"][0]) for m,x in enumerate(M) if x["M"] and x["M"][0]>68])

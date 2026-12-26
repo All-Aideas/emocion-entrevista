@@ -1,7 +1,15 @@
-# Criterios de mantenimiento
-
-- Conservar las mismas reglas de cálculo y visualización para los dos interlocutores. Revisar ambas series cuando cambien los umbrales.
-- Identificar la fuente, el fragmento temporal y la unidad de cada observación. Distinguir los valores ausentes de los ceros.
-- Mantener el seguimiento visual independiente del índice y explicar qué datos proceden de la sesión y cuáles del procesamiento previo.
-- Documentar correcciones que cambien resultados en la [bitácora](BITACORA.md). Si cambian los datos, reconstruir el sitio y la figura, revisar el ejemplo del README y ejecutar las [pruebas](METODOLOGIA.md#reproduccion).
-- Mantener fuera del repositorio la grabación, la transcripción completa y los archivos intermedios que la contienen.
+# MEMORY
+- Se mide a los dos: Milei y Rosemblat.
+- La página lleva: video, capa de seguimiento, gráfico en vivo, acumulado, picos, preguntas, resumen y bot.
+- No se publica un veredicto de verdad o mentira. Lo verificable va a un chequeo de datos con fuentes.
+- Ranking firme: Lali es el tema más tenso para los dos (primero en 7 de 8 pruebas, segundo en la otra).
+- Pantalla: azul futurista, el video manda y el rastreo va encima. Siempre imagen y sonido.
+- Orden de la pantalla: primero la entrevista completa y limpia, sin paneles encima salvo el rastreo; después los recortes de cada cara.
+- Quién es quién: posición en el plano general, y camisa celeste o remera negra en los primeros planos. Sin reconocimiento facial.
+- YouTube no permite poner nada delante de su reproductor: el rastreo se dibuja sobre la imagen capturada.
+- El video no se descarga: la página captura su propia pestaña, con permiso de quien mira.
+- Botón "Ir al código" en lugar de "Ver en YouTube". Objetivo: que cualquiera pueda reproducirlo y obtener lo mismo (`python reproducir.py`).
+- Alivio: Malvinas (después de $Libra) y Amas de casa (después de economía y guerra). Primeros dos en las 7 combinaciones de pesos probadas.
+- "Positivo" describe cómo sonaron. No se dice que estuvieran felices.
+- César pasó el archivo de la entrevista (360p). En el artifact van solo fragmentos; YouTube sigue bloqueado ahí adentro.
+- Sonrisas: Patria y fútbol, 33% contra 15% de Milei en toda la entrevista. Primero con los 4 umbrales probados. Rosemblat, 1%.

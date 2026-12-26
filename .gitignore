@@ -7,17 +7,5 @@ web/index.html
 *.mp4
 *.mp3
 *.wav
-
-# Resultados intermedios y material local
-resultado.json
-preguntas.json
-*.webm
-*.m4a
-*.mov
-*.srt
-*.vtt
-.ipynb_checkpoints/
-.venv/
-.env
-
-docs/puntos/
+*.mp4
+*.pkl

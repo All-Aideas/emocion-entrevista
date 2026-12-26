@@ -1,1 +1,0 @@
-window.VISTAS_PRECALCULADAS = false;

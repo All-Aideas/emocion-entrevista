@@ -1,43 +1,62 @@
-# Voz y texto en una entrevista
+# Emoción entrevista
+Mide, segundo a segundo y para los dos, la tensión en la voz y en lo dicho en la entrevista de Pedro Rosemblat a Javier Milei (Gelatina, 23/12/2026). Muestra la entrevista con el rastreo de los rostros encima.
 
-¿Cómo varían el volumen, el tono y el lenguaje de una persona a lo largo de una conversación? Este proyecto permite recorrer la entrevista de Pedro Rosemblat a Javier Milei en Gelatina, del 23 de diciembre de 2026, y volver al video para escuchar cada tramo en contexto.
+**No detecta mentiras ni emociones internas.** Compara señales de la voz y del texto con lo habitual de cada persona.
 
-[Video original](https://www.youtube.com/watch?v=lRtb_E_ve3k) · [Transcripción de referencia](https://chequeado.com/transcripcion-en-vivo/transcripcion/20261223-153634-cf8d) · [Método y límites](METODOLOGIA.md) · [Notebook](emocion_entrevista.ipynb)
+## Ver la página
+Hace falta Python 3.11 o más nuevo y Chrome de escritorio.
 
-![Índice medio por minuto. Dos series con referencia individual en 50 y huecos donde faltan datos.](web/recorrido.svg)
+1. `git clone https://github.com/All-Aideas/emocion-entrevista` y entrá en la carpeta.
+2. En Windows, doble clic en `abrir.bat`. En Mac o Linux: `cd docs && python3 -m http.server 8765` y abrí http://localhost:8765
+3. Tocá **Ver con rastreo** y aceptá compartir esa pestaña con su audio.
 
-**Cada persona se compara con su propia serie en esta entrevista.** El índice combina cinco señales de voz y texto. El 50 marca la mediana de la serie suavizada. Un valor alto no demuestra nerviosismo, enojo, falta de sinceridad ni el efecto de una pregunta.
+La página captura su propia pestaña y la analiza en tu equipo: no graba ni envía nada. Abrir `index.html` directo, sin servidor, no funciona.
 
-## Por qué importa la duración
+## Obtener el mismo resultado
+**Rápido, sin GPU (menos de un minuto):**
 
-Los dos máximos por minuto ilustran un límite del promedio. En ambos casos, la estimación se apoya en pocos segundos.
-
-| Voz | Inicio del minuto | Índice medio | Segundos asignados en ese minuto |
-| --- | --- | ---: | ---: |
-| Javier Milei | [0:51:00](https://www.youtube.com/watch?v=lRtb_E_ve3k&t=3060s) | 84 | 5 de 60 |
-| Pedro Rosemblat | [1:49:00](https://www.youtube.com/watch?v=lRtb_E_ve3k&t=6540s) | 90 | 6 de 60 |
-
-La tabla usa el [panel por segundo](analisis/hud.json), que conserva una sola voz cuando hay superposición. El gráfico incluye minutos con al menos tres segundos asignados. Para interpretar un pico, conviene escuchar el intercambio completo y comprobar quién habla.
-
-## Explorar en tu equipo
-
-En Windows, con Python instalado, abrí [abrir.bat](abrir.bat). También podés ejecutar este comando desde la raíz del repositorio y entrar en [localhost:8765](http://localhost:8765/).
-
-```bash
-python -m http.server 8765 --bind 127.0.0.1 --directory docs
+```
+pip install -r requirements.txt
+python reproducir.py
 ```
 
-La [web publicada](https://voz-y-texto-entrevista.velvetpepper32.chatgpt.site) reproduce YouTube y sincroniza el panel de voz y texto. La primera voz asignada aparece en el segundo 9. Para obtener el video con máscara, el original y los recortes sincronizados, consultá el [procesamiento único](METODOLOGIA.md#seguimiento-visual-y-privacidad).
+Recalcula el índice, los promedios, los picos y la página desde `analisis/medidas.json`, y los compara con lo publicado. Tiene que terminar en "Mismo resultado que el publicado".
 
-## Qué se puede revisar
+**Desde el audio (Google Colab, GPU T4 gratuita):**
 
-- **16 capítulos** en orden cronológico, con las mismas reglas para ambos participantes.
-- **12 picos y 99 turnos con posibles preguntas** en los [datos de la página](analisis/datos.json). La puntuación, el texto y la asignación de voces pueden contener errores.
-- **14 referencias de contexto** en un [anexo editorial](analisis/chequeo.json). La selección es parcial y queda separada del índice.
-- **Código y pruebas** para [reconstruir la página y revisar el cálculo](METODOLOGIA.md#reproduccion).
+1. Abrí `emocion_entrevista.ipynb` en Colab: Archivo → Subir notebook.
+2. Entorno de ejecución → Cambiar tipo → GPU T4. Después, Ejecutar todo. Baja solo el audio que publica Chequeado.
+3. Al final se descarga `resultado.json`. En la carpeta del proyecto: `python reproducir.py ruta/a/resultado.json`
 
-Faltan unos 471 segundos del audio de referencia. El proyecto estudia una entrevista y no permite generalizar a otras conversaciones ni evaluar posiciones políticas.
+Lo repetimos de cero el 26/12/2026 en otra máquina de Colab: 12 de 12 picos y 0,00 puntos de diferencia por tema. Con otras versiones puede variar apenas, y el comando dice cuánto.
 
-## Correcciones
+## Grabar el rastreo
+Con la página abierta en `http://localhost:8765/?grabar=16`, el botón recorre los momentos clave y descarga `rastreo.json`: solo los puntos de las caras y sus medidas, nunca la imagen. Si ese archivo está junto a `index.html`, el artifact arranca solo con esa pantalla.
 
-Si encontrás un error, [abrí una incidencia](https://github.com/All-Aideas/emocion-entrevista/issues/new) con el minuto del video, el dato que observaste, la corrección propuesta y una fuente. Para cambios metodológicos, incluí un caso reproducible que permita revisar el efecto en ambas series.
+## Cómo se calcula
+1. **Texto:** Whisper turbo, con el tiempo de cada palabra.
+2. **Quién habla:** huella de voz ECAPA (SpeechBrain), entrenada con los hablantes que marca Chequeado. Acierta el 99,9% (Milei) y el 100% (Rosemblat) en tramos de control.
+3. **Voz:** volumen y altura con Praat; activación y valencia con wav2vec2 de audEERING.
+4. **Texto negativo:** RoBERTuito.
+5. **Índice:** cada señal se mide contra lo habitual de esa misma persona. 50 es lo habitual y 88, unos dos desvíos. Los pesos están en `PESOS`, en `analisis/nucleo.py`.
+6. **Alivio:** cuánto baja la tensión en los 4 minutos que siguen a un cambio de tema. **Momentos positivos:** voz con valencia más alta y texto menos negativo que lo habitual.
+
+El rostro (MediaPipe Face Landmarker, 478 puntos, y Pose Landmarker para el plano general) se ve en vivo y no entra en el índice. No mide pulso, pupilas ni sudor. Quién es quién sale de dónde está sentado cada uno y de la ropa, sin reconocimiento facial.
+
+## Publicar
+En Windows, doble clic en `publicar.bat`. Sube `docs/` a https://emocion-entrevista.web.app con Firebase Hosting.
+
+## Rastreo sobre el archivo
+Con una copia propia del video: `python analisis/rastreo.py momentos VIDEO SALIDA analisis/momentos.json` arma los fragmentos con su rastreo, y `todo` mide los gestos de la entrevista completa. Necesita `pip install mediapipe opencv-python-headless` y ffmpeg.
+
+## Límites
+- Faltan unos 8 minutos que no están en el audio disponible.
+- Los tiempos se ajustaron con el sonido original. Cuando los dos se pisan, alguna frase puede quedar asignada al otro.
+- La activación sube con el enojo y también con el entusiasmo: hablando de Palermo, Milei sonrió y su voz marcó 49.
+
+## Carpetas
+- `docs/`: la página lista, con los modelos de MediaPipe (Apache 2.0).
+- `analisis/`: cálculo, datos y pruebas (`python -m pytest test_nucleo.py`, necesita ffmpeg).
+- `web/`: plantilla. `python web/armar_web.py` rearma la página; `qa_web.py` la prueba con Playwright.
+
+Audio y hablantes de referencia: [Chequeado](https://chequeado.com/transcripcion-en-vivo/transcripcion/20261223-153634-cf8d). El audio y la transcripción completa no se incluyen.

@@ -5,4 +5,7 @@ exportar("resultado.json", serie=serie[["t", "quien", "tension", "acumulado", "v
          trozos=trozos[["ini", "fin", "quien", "voz_dudosa", "volumen", "tono", "ritmo", "voz_activacion", "voz_neg", "texto_neg", "txt"]], referencia=pd.DataFrame(ref, columns=["quien", "txt", "ini", "fin"]),
          control=pd.DataFrame([dict(**acierto, cobertura=cob, T0=T0)]), reloj=pd.DataFrame(dict(audio=[m["ini"] for m in meta], hora=ref_yt)))
 print(pic.to_string()); print(preg.head(8)[["t", "pregunto", "cambio"]].to_string())
-print("Descargá resultado.json desde Archivos de Colab. Contiene texto completo. No lo subas al repositorio.")
+print("[OK] resultado.json", os.path.getsize("resultado.json") // 1000, "KB")
+try:
+    from google.colab import files; files.download("resultado.json")
+except Exception as e: print("Descargalo desde el panel Archivos:", e)
