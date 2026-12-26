@@ -8,7 +8,7 @@ Hace falta Python 3.11 o más nuevo y Chrome de escritorio.
 
 1. `git clone https://github.com/All-Aideas/emocion-entrevista` y entrá en la carpeta.
 2. En Windows, doble clic en `abrir.bat`. En Mac o Linux: `cd docs && python3 -m http.server 8765` y abrí http://localhost:8765
-3. Tocá **Activar rastreo en vivo** y aceptá compartir esa pestaña con su audio.
+3. Tocá **Ver con rastreo** y aceptá compartir esa pestaña con su audio.
 
 La página captura su propia pestaña y la analiza en tu equipo: no graba ni envía nada. Abrir `index.html` directo, sin servidor, no funciona.
 
