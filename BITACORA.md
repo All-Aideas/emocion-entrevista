@@ -47,3 +47,8 @@
 
 - `main` pasa a tener la pantalla azul con la entrevista completa. El diseño sobrio quedó en la rama `diseno-sobrio`, sin perder commits.
 - Historial revisado antes de abrir el repo: sin claves, correos ni rutas personales.
+
+## 26/12/2026 · Revisión externa
+
+- Se agregó `analisis/sensibilidad.py` y sus resultados al README, los pesos efectivos y los límites: una sola entrevista, pesos sin validación científica y modelo de voz entrenado en inglés.
+- Pendiente de César: licencia del repo. Para después: aplicar el mismo cálculo a otras entrevistas.

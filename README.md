@@ -38,7 +38,7 @@ Con la página abierta en `http://localhost:8765/?grabar=16`, el botón recorre 
 2. **Quién habla:** huella de voz ECAPA (SpeechBrain), entrenada con los hablantes que marca Chequeado. Acierta el 99,9% (Milei) y el 100% (Rosemblat) en tramos de control.
 3. **Voz:** volumen y altura con Praat; activación y valencia con wav2vec2 de audEERING.
 4. **Texto negativo:** RoBERTuito.
-5. **Índice:** cada señal se mide contra lo habitual de esa misma persona. 50 es lo habitual y 88, unos dos desvíos. Los pesos están en `PESOS`, en `analisis/nucleo.py`.
+5. **Índice:** cada señal se mide contra lo habitual de esa misma persona. 50 es lo habitual y 88, unos dos desvíos. Pesos usados en lo publicado: activación de la voz 33%, volumen 20%, texto negativo 20%, tono 13% y valencia de la voz 13% (redondeados). Los elegimos nosotros: no salen de una validación científica. En `PESOS`, en `analisis/nucleo.py`, figura además el rostro, que no se usó; sin él, los demás se reparten el total.
 6. **Alivio:** cuánto baja la tensión en los 4 minutos que siguen a un cambio de tema. **Momentos positivos:** voz con valencia más alta y texto menos negativo que lo habitual.
 
 El rostro (MediaPipe Face Landmarker, 478 puntos, y Pose Landmarker para el plano general) se ve en vivo y no entra en el índice. No mide pulso, pupilas ni sudor. Quién es quién sale de dónde está sentado cada uno y de la ropa, sin reconocimiento facial.
@@ -62,7 +62,19 @@ python analisis/armar_completo.py $V $C
 
 Deja en `salida/completo/` el video en partes de un minuto y el rastreo de cada una. La página las usa si esa carpeta está junto a `index.html` dentro de un artifact de Claude.
 
+## Qué pasa si cambian los pesos
+`python analisis/sensibilidad.py` repite el cálculo con otros pesos.
+
+- **200 combinaciones al azar, con cada peso movido hasta un 50%:** Lali fue siempre el tema con el índice más alto para los dos. De los 7 picos de cada uno se mantienen, en promedio, 5,5 de Milei y 6,6 de Rosemblat. El pico más alto de Milei no cambió nunca; el de Rosemblat se mantuvo en el 73% de los casos.
+- **Quitando una señal por vez:** Lali sigue primero, salvo sin el volumen, donde pasa al segundo lugar detrás de Economía y guerra.
+- **Sin el modelo de voz entrenado en inglés:** Lali sigue primero para los dos, pero se mantienen solo 3 de los 7 picos de Milei y 4 de los 7 de Rosemblat.
+
+El tema con el índice más alto es un resultado firme. Los picos puntuales dependen más de cómo se calcula.
+
 ## Límites
+- «Tensión» es el nombre del índice: resume señales de la voz y del texto. No es una medida del estado interno de nadie.
+- Es una sola entrevista. No alcanza para generalizar ni para comparar a uno con el otro.
+- El modelo de activación y valencia de la voz se entrenó con habla en inglés y no lo validamos en español rioplatense. Aporta el 47% del índice.
 - Faltan unos 8 minutos que no están en el audio disponible.
 - Los tiempos se ajustaron con el sonido original. Cuando los dos se pisan, alguna frase puede quedar asignada al otro.
 - La activación sube con el enojo y también con el entusiasmo: hablando de Palermo, Milei sonrió y su voz marcó 49.
@@ -71,5 +83,9 @@ Deja en `salida/completo/` el video en partes de un minuto y el rastreo de cada 
 - `docs/`: la página lista, con los modelos de MediaPipe (Apache 2.0).
 - `analisis/`: cálculo, datos y pruebas (`python -m pytest test_nucleo.py`, necesita ffmpeg).
 - `web/`: plantilla. `python web/armar_web.py` rearma la página; `qa_web.py` la prueba con Playwright.
+
+Probado con Python 3.13.18, numpy 2.5.3 y pandas 3.0.5.
+
+El modelo de voz de audEERING es solo para investigación y uso no comercial (CC BY-NC-SA 4.0). Los demás modelos tienen sus propias licencias.
 
 Audio y hablantes de referencia: [Chequeado](https://chequeado.com/transcripcion-en-vivo/transcripcion/20261223-153634-cf8d). El audio y la transcripción completa no se incluyen.
