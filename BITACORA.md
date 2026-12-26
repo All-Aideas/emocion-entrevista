@@ -11,3 +11,5 @@
 - Proyecto renombrado a Emoción entrevista.
 - El video entra incrustado con el reproductor oficial en vez de descargarse.
 - La transcripción completa queda fuera del repo público.
+- Sumado el chequeo de datos (`analisis/chequeo.py`). Etiquetas neutras: coincide, coincide en parte, no coincide, en discusión.
+- Límite conocido: cuando los dos se pisan, alguna frase queda asignada al otro (por ejemplo, 2:15:07).
