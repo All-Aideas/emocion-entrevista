@@ -8,3 +8,6 @@
 - Quién es quién: posición en el plano general, y camisa celeste o remera negra en los primeros planos. Sin reconocimiento facial.
 - YouTube no permite poner nada delante de su reproductor: el rastreo se dibuja sobre la imagen capturada.
 - El video no se descarga: la página captura su propia pestaña, con permiso de quien mira.
+- Botón "Ir al código" en lugar de "Ver en YouTube". Objetivo: que cualquiera pueda reproducirlo y obtener lo mismo (`python reproducir.py`).
+- Alivio: Malvinas (después de $Libra) y Amas de casa (después de economía y guerra). Primeros dos en las 7 combinaciones de pesos probadas.
+- "Positivo" describe cómo sonaron. No se dice que estuvieran felices.

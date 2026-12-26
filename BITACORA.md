@@ -18,3 +18,8 @@
 - La hora de cada fragmento traía unos 2 s de ruido. Se filtra sin tocar los cortes reales, con su prueba.
 - César no veía la entrevista como pantalla principal. Se quitaron los paneles que la tapaban, se sumó el seguimiento del cuerpo (caras chicas y de perfil en el plano general) y un recorte en vivo por persona.
 - "Fuera de su base" ya no usa el giro de la cabeza: cambiaba con cada cámara.
+- Se separaron las medidas del texto (`analisis/medidas.json`) para que cualquiera recalcule sin la transcripción completa.
+- Hallazgo: hablando de Palermo (1:07:40) la prensa vio a Milei sonreír, pero su voz marcó 48. La activación no distingue enojo de entusiasmo.
+- Reproducción desde el audio en Colab: idéntica (12 de 12 picos, 0,00 de diferencia).
+- El artifact puede arrancar solo con el rastreo grabado (puntos, sin imagen). Falta la grabación, que necesita el permiso de César para compartir la pestaña.
+- Otra IA rehízo `main` con un diseño sobrio. Esta versión quedó en la rama `pantalla-azul` hasta que César elija.

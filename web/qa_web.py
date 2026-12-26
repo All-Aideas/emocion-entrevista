@@ -2,10 +2,9 @@
 Necesita playwright y Chrome. Carpeta EMO_QA (por defecto /tmp/t): prueba.webm (video con una cara) y tv/ (paquete @mediapipe/tasks-vision)."""
 from playwright.sync_api import sync_playwright
 import pathlib,http.server,threading,functools,os,re,sys
-QA=pathlib.Path(os.environ.get('EMO_QA','/tmp/t')); A=pathlib.Path('../analisis'); VER='1.3.0'; le=lambda p:pathlib.Path(p).read_text().replace('<','\\u003c')
-s=pathlib.Path('plantilla.html').read_text()
-for k,p in (('DATOS',A/'datos.json'),('HUD',A/'hud.json'),('MALLA','malla.json'),('CHEQUEO',A/'chequeo.json')): s=s.replace(f'__{k}__',le(p))
-s=s.replace('__VER__',VER); assert not re.search(r'__[A-Z]+__',s); pathlib.Path('index.html').write_text(s); pathlib.Path('../docs/index.html').write_text(s)
+QA=pathlib.Path(os.environ.get('EMO_QA','/tmp/t')); A=pathlib.Path('../analisis')
+from armar_web import armar,VER
+pathlib.Path('../docs/index.html').write_bytes(armar().encode())
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='../docs')); threading.Thread(target=sv.serve_forever,daemon=True).start(); URL=f'http://127.0.0.1:{sv.server_port}/'
@@ -13,8 +12,8 @@ falso="window.YT={Player:function(d,o){const v=document.createElement('video');v
 def rutas(g):
     g.route('**/iframe_api',lambda r:r.fulfill(body=falso,content_type='text/javascript')); g.route('**/prueba.webm',lambda r:r.fulfill(path=str(QA/'prueba.webm'),content_type='video/webm'))
     def cdn(r):
-        p=QA/'tv'/r.request.url.split(VER+'/')[1]; r.fulfill(path=str(p),content_type='application/wasm' if p.suffix=='.wasm' else 'text/javascript',headers={'access-control-allow-origin':'*'})
-    g.route('**/npm/@mediapipe/**',cdn)
+        p=QA/'tv'/re.split(VER+'/|/tv/',r.request.url)[1]; r.fulfill(path=str(p),content_type='application/wasm' if p.suffix=='.wasm' else 'text/javascript',headers={'access-control-allow-origin':'*'})
+    g.route('**/npm/@mediapipe/**',cdn); g.route('**/tv/**',cdn)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--auto-accept-this-tab-capture','--autoplay-policy=no-user-gesture-required','--use-angle=swiftshader','--enable-unsafe-swiftshader']); er=[]
     def abrir(W=1440,HH=900,url=URL,ini=None):
@@ -38,10 +37,18 @@ with sync_playwright() as p:
     for W,HH in ((390,844),(1440,900)):
         g=abrir(W,HH); assert g.locator('#g circle').count()==12 and g.locator('#pk .fila').count()==12 and g.locator('.ck').count()==14 and g.locator('.ck a[href^=http]').count()==14
         g.locator('[data-c=Rosemblat]').click(); assert g.locator('.ck').count()==4; g.locator('#pk .fila').nth(1).click(); assert '2:17:3' in g.locator('#donde').inner_text(),g.locator('#donde').inner_text()
-        for i in range(4): g.locator('#rap button').nth(i).click()
+        assert g.locator('#lv .fila').count()==6 and g.locator('#av button').count()==2; g.locator('[data-l=positivo]').click(); assert 'felices' in g.locator('#lx').inner_text(); g.locator('#av button').first.click(); assert '1:18:' in g.locator('#donde').inner_text(); g.locator('#pal').click(); assert '1:07:3' in g.locator('#donde').inner_text()
+        assert g.locator('#cod').get_attribute('href').endswith('All-Aideas/emocion-entrevista') and 'Ver en YouTube' not in g.locator('body').inner_text()
+        for i in range(5): g.locator('#rap button').nth(i).click()
         r=g.locator('#log').inner_text(); assert 'undefined' not in r and 'NaN' not in r; assert not g.locator('#fp').is_visible(); g.screenshot(path=f'/tmp/q4_{W}.png',full_page=True); g.close()
     print('4 secciones ok')
     # 5. version artifact, con bot simulado
-    g=abrir(ini="window.claude={use:async()=>async(t,o)=>{window._p=t;return{text:'respuesta de prueba'}}}"); assert g.locator('#falta').is_visible() and not g.locator('#yt').is_visible() and 'lRtb_E_ve3k' in g.locator('#yl2').get_attribute('href'); g.wait_for_timeout(700); g.screenshot(path='/tmp/q5_artifact.png')
+    g=abrir(ini="window.claude={use:async()=>async(t,o)=>{window._p=t;return{text:'respuesta de prueba'}}}"); assert g.locator('#falta').is_visible() and not g.locator('#yt').is_visible(); g.wait_for_timeout(700); g.screenshot(path='/tmp/q5_artifact.png')
     t0=g.locator('#donde').inner_text(); g.locator('#play').click(); g.wait_for_timeout(1500); assert g.locator('#donde').inner_text()!=t0; g.fill('#q','¿tema?'); g.click('#fp button'); g.wait_for_timeout(300); assert 'respuesta de prueba' in g.locator('#log').inner_text() and 'Migraciones' in g.evaluate('_p'); print('5 artifact y bot ok')
+    # 6. artifact con un archivo de video: rastreo con los modelos propios, sin salir a internet
+    g.set_input_files('#fi',str(QA/'prueba.webm')); g.wait_for_function("document.getElementById('estado').innerText.startsWith('2 ')",timeout=90000); g.wait_for_timeout(2500); assert g.locator('#esc').is_visible() and not g.locator('#falta').is_visible(); g.screenshot(path='/tmp/q6.png'); print('6 artifact con archivo ok')
+    g.close()
+    # 7. grabar el rastreo en vivo y reproducirlo solo en el artifact, sin cargar nada
+    g=abrir(url=URL+'?grabar=6',ini="self.MOMENTOS=[{t:600,n:'general'},{t:1200,n:'otro'}]"); g.locator('#vivo').click(); g.wait_for_function('self.grabacion',timeout=90000); dato=g.evaluate('self.grabacion'); g.close(); import json; j=json.loads(dato); print('   grabado:',[(x['n'],len(x['fr']),len(x['fr'][-1]['c'])) for x in j['tramos']],len(dato)//1000,'KB'); assert len(j['tramos'])==2
+    g=b.new_page(viewport=dict(width=1440,height=900)); g.on('pageerror',lambda e:er.append(str(e))); rutas(g); g.route('**/rastreo.json',lambda r:r.fulfill(body=dato,content_type='application/json')); g.add_init_script("window.claude={use:async()=>null}"); g.goto(URL,wait_until='domcontentloaded'); g.wait_for_function("document.getElementById('estado').innerText.includes('en plano')",timeout=20000); g.wait_for_timeout(1500); assert g.locator('#esc').is_visible() and not g.locator('#falta').is_visible() and g.locator('#ml button').count()==2; t0=g.locator('#donde').inner_text(); g.wait_for_timeout(1500); assert t0!=g.locator('#donde').inner_text(); g.screenshot(path='/tmp/q7.png'); print('7 rastreo grabado ok')
     assert not er,er; print('QA web ok')

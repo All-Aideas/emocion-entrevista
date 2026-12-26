@@ -1,12 +1,56 @@
 # Emoción entrevista
-Mide, segundo a segundo y para los dos, la tensión en la voz y en lo dicho en la entrevista de Pedro Rosemblat a Javier Milei (Gelatina, 23/12/2026).
+Mide, segundo a segundo y para los dos, la tensión en la voz y en lo dicho en la entrevista de Pedro Rosemblat a Javier Milei (Gelatina, 23/12/2026). Muestra la entrevista con el rastreo de los rostros encima.
 
-- `docs/index.html`: la web, lista para GitHub Pages, con el video de YouTube como pantalla principal y el rastreo del rostro y de la voz encima. El rastreo pide compartir la propia pestaña (Chrome o Edge de escritorio) y corre en el equipo: no graba ni envía nada. También acepta un archivo de video.
-- `emocion_entrevista.ipynb`: el análisis. Corre en Colab con GPU T4 y genera `resultado.json`.
-- `abrir.bat`: en Windows, doble clic y se abre en Chrome desde la propia computadora.
-- `analisis/`: cálculo, modelos y pruebas. `python -m pytest test_nucleo.py`
-- `web/`: plantilla y pruebas de la página. `python qa_web.py` rearma `docs/index.html` y prueba todo, incluido el rastreo.
+**No detecta mentiras ni emociones internas.** Compara señales de la voz y del texto con lo habitual de cada persona.
 
-**No detecta mentiras ni emociones internas.** Compara señales de la voz y del texto con lo habitual de cada persona. El rastreo (MediaPipe Face Landmarker, 478 puntos por cara, y Pose Landmarker para el plano general y los perfiles; Apache 2.0) se ve en vivo sobre la entrevista, con un recorte de cada cara, y no entra en el índice. No mide pulso, pupilas ni sudor.
+## Ver la página
+Hace falta Python 3.11 o más nuevo y Chrome de escritorio.
 
-Audio y hablantes de referencia: [Chequeado](https://chequeado.com/transcripcion-en-vivo/transcripcion/20261223-153634-cf8d). La transcripción completa y el audio no se incluyen en el repo.
+1. `git clone https://github.com/All-Aideas/emocion-entrevista` y entrá en la carpeta.
+2. En Windows, doble clic en `abrir.bat`. En Mac o Linux: `cd docs && python3 -m http.server 8765` y abrí http://localhost:8765
+3. Tocá **Activar rastreo en vivo** y aceptá compartir esa pestaña con su audio.
+
+La página captura su propia pestaña y la analiza en tu equipo: no graba ni envía nada. Abrir `index.html` directo, sin servidor, no funciona.
+
+## Obtener el mismo resultado
+**Rápido, sin GPU (menos de un minuto):**
+
+```
+pip install -r requirements.txt
+python reproducir.py
+```
+
+Recalcula el índice, los promedios, los picos y la página desde `analisis/medidas.json`, y los compara con lo publicado. Tiene que terminar en "Mismo resultado que el publicado".
+
+**Desde el audio (Google Colab, GPU T4 gratuita):**
+
+1. Abrí `emocion_entrevista.ipynb` en Colab: Archivo → Subir notebook.
+2. Entorno de ejecución → Cambiar tipo → GPU T4. Después, Ejecutar todo. Baja solo el audio que publica Chequeado.
+3. Al final se descarga `resultado.json`. En la carpeta del proyecto: `python reproducir.py ruta/a/resultado.json`
+
+Lo repetimos de cero el 26/12/2026 en otra máquina de Colab: 12 de 12 picos y 0,00 puntos de diferencia por tema. Con otras versiones puede variar apenas, y el comando dice cuánto.
+
+## Grabar el rastreo
+Con la página abierta en `http://localhost:8765/?grabar=16`, el botón recorre los momentos clave y descarga `rastreo.json`: solo los puntos de las caras y sus medidas, nunca la imagen. Si ese archivo está junto a `index.html`, el artifact arranca solo con esa pantalla.
+
+## Cómo se calcula
+1. **Texto:** Whisper turbo, con el tiempo de cada palabra.
+2. **Quién habla:** huella de voz ECAPA (SpeechBrain), entrenada con los hablantes que marca Chequeado. Acierta el 99,9% (Milei) y el 100% (Rosemblat) en tramos de control.
+3. **Voz:** volumen y altura con Praat; activación y valencia con wav2vec2 de audEERING.
+4. **Texto negativo:** RoBERTuito.
+5. **Índice:** cada señal se mide contra lo habitual de esa misma persona. 50 es lo habitual y 88, unos dos desvíos. Los pesos están en `PESOS`, en `analisis/nucleo.py`.
+6. **Alivio:** cuánto baja la tensión en los 4 minutos que siguen a un cambio de tema. **Momentos positivos:** voz con valencia más alta y texto menos negativo que lo habitual.
+
+El rostro (MediaPipe Face Landmarker, 478 puntos, y Pose Landmarker para el plano general) se ve en vivo y no entra en el índice. No mide pulso, pupilas ni sudor. Quién es quién sale de dónde está sentado cada uno y de la ropa, sin reconocimiento facial.
+
+## Límites
+- Faltan unos 8 minutos que no están en el audio disponible.
+- Los tiempos pueden correrse unos 2 segundos. Cuando los dos se pisan, alguna frase puede quedar asignada al otro.
+- La activación sube con el enojo y también con el entusiasmo: hablando de Palermo, Milei sonrió y su voz marcó 48.
+
+## Carpetas
+- `docs/`: la página lista, con los modelos de MediaPipe (Apache 2.0).
+- `analisis/`: cálculo, datos y pruebas (`python -m pytest test_nucleo.py`, necesita ffmpeg).
+- `web/`: plantilla. `python web/armar_web.py` rearma la página; `qa_web.py` la prueba con Playwright.
+
+Audio y hablantes de referencia: [Chequeado](https://chequeado.com/transcripcion-en-vivo/transcripcion/20261223-153634-cf8d). El audio y la transcripción completa no se incluyen.
