@@ -24,5 +24,6 @@ Qué se decidió y qué se corrigió. Todo es del 26/12/2026.
 - Un solo comando, `analisis/completo.py`, prepara la entrevista completa para verla en localhost.
 
 ## Repositorio
+- Licencia MIT para el código, elegida por César. La entrevista y los modelos conservan las suyas.
 - Un diseño anterior, más sobrio, quedó en la rama `diseno-sobrio`.
 - Se quitó la publicación en Firebase, que no se usaba.

@@ -199,6 +199,6 @@ El video, el audio y la transcripción completa **no se incluyen**.
 - **Entrevista:** [Gelatina](https://www.youtube.com/watch?v=lRtb_E_ve3k), 23 de diciembre de 2026. Los derechos son de sus autores.
 - **Audio y hablantes de referencia:** [transcripción pública de Chequeado](https://chequeado.com/transcripcion-en-vivo/transcripcion/20261223-153634-cf8d).
 - **Modelos:** [Whisper](https://github.com/openai/whisper), [ECAPA de SpeechBrain](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb), [wav2vec2 de audEERING](https://huggingface.co/audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim), [RoBERTuito](https://huggingface.co/pysentimiento/robertuito-sentiment-analysis) y [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/guide). Cada uno tiene su licencia. **El de audEERING es solo para investigación y uso no comercial** (CC BY-NC-SA 4.0).
-- **Este código** todavía no tiene una licencia de reutilización definida.
+- **Este código:** [licencia MIT](LICENSE). Podés usarlo, modificarlo y distribuirlo, también con fines comerciales, si conservás el aviso de autoría. No cubre la entrevista ni los modelos: los archivos de MediaPipe en `docs/` son Apache 2.0, y el modelo de voz de audEERING no permite uso comercial.
 
 Proyecto de César Riat, [All Aideas](https://github.com/All-Aideas). Hecho con ayuda de IA.
