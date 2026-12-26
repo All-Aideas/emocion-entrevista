@@ -49,6 +49,19 @@ En Windows, doble clic en `publicar.bat`. Sube `docs/` a https://emocion-entrevi
 ## Rastreo sobre el archivo
 Con una copia propia del video: `python analisis/rastreo.py momentos VIDEO SALIDA analisis/momentos.json` arma los fragmentos con su rastreo, y `todo` mide los gestos de la entrevista completa. Necesita `pip install mediapipe opencv-python-headless` y ffmpeg.
 
+**Entrevista completa, como en el artifact.** Con ffmpeg y tu copia del video, desde la raíz del proyecto (en Linux, Mac o WSL):
+
+```
+V=ruta/al/video.mp4; C=salida; mkdir -p $C
+python analisis/completo.py rastrear $V $C 0 1
+ffprobe -v error -select_streams v -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 $V | tr -d , > $C/keys.txt
+ffmpeg -i $V -vn -ac 1 -ar 8000 -f s16le $C/a.raw
+ffmpeg -i $V -an -vf "scale=160:90,select='gt(scene,0.25)',showinfo" -f null - 2>&1 | grep -o "pts_time:[0-9.]*" | cut -d: -f2 > $C/cortes.txt
+python analisis/armar_completo.py $V $C
+```
+
+Deja en `salida/completo/` el video en partes de un minuto y el rastreo de cada una. La página las usa si esa carpeta está junto a `index.html` dentro de un artifact de Claude.
+
 ## Límites
 - Faltan unos 8 minutos que no están en el audio disponible.
 - Los tiempos se ajustaron con el sonido original. Cuando los dos se pisan, alguna frase puede quedar asignada al otro.

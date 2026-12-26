@@ -42,3 +42,8 @@
 - Huecos de rastreo de hasta 1 segundo: se unen la pose anterior y la siguiente.
 - Pruebas: `web/qa_completo.py` (saltos, arrastre, paso entre partes, final) y `web/qa_web.py` 1 a 9.
 - El video y las partes no van al repo.
+
+## 26/12/2026 · main
+
+- `main` pasa a tener la pantalla azul con la entrevista completa. El diseño sobrio quedó en la rama `diseno-sobrio`, sin perder commits.
+- Historial revisado antes de abrir el repo: sin claves, correos ni rutas personales.
