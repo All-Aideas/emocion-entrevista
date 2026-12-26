@@ -33,3 +33,12 @@
 - Sonido activado por defecto. Si el navegador lo bloquea, se activa con el primer toque.
 - Cada fragmento se baja entero antes de reproducirse, para que adelantar y retroceder funcione siempre.
 - QA web 1 a 9 y `reproducir.py`: bien. Artifact, versión 1798296719-ab44.
+
+## 26/12/2026 · Entrevista completa en el artifact
+
+- La pantalla central muestra la entrevista entera, 2:20:54, desde 0:00:00. Los momentos son atajos.
+- Rastreo de toda la entrevista: 6 veces por segundo (`analisis/completo.py`). `analisis/armar_completo.py` corta el video en 145 partes de alrededor de un minuto, en los momentos más silenciosos, y empaqueta los puntos.
+- Límite de Claude: 256 MiB por versión. El original pesa 387 MB; se comprimió a 227 MB, misma resolución (640×360) y sonido en mono. El rastreo ocupa 34 MB.
+- Huecos de rastreo de hasta 1 segundo: se unen la pose anterior y la siguiente.
+- Pruebas: `web/qa_completo.py` (saltos, arrastre, paso entre partes, final) y `web/qa_web.py` 1 a 9.
+- El video y las partes no van al repo.
