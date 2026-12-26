@@ -2,105 +2,92 @@
  "calma": [
   {
    "q": "Milei",
-   "t": 2458,
+   "t": 2460,
    "v": 26,
    "cap": "Amas de casa",
    "f": "De hecho, si vos te fijás, hicimos una ley nueva y vos viste el nivel de votaciones. De…"
   },
   {
    "q": "Milei",
-   "t": 5811,
+   "t": 5813,
    "v": 29,
    "cap": "Estados Unidos",
    "f": "decida abrazar un determinado conjunto de ideas."
   },
   {
    "q": "Milei",
-   "t": 7400,
-   "v": 30,
+   "t": 7404,
+   "v": 29,
    "cap": "Victoria Villarruel",
    "f": "Como funcionario ha sido un funcionario impecable y el trabajo que está haciendo en el Senado…"
   },
   {
    "q": "Rosemblat",
-   "t": 5480,
-   "v": 30,
+   "t": 5494,
+   "v": 31,
    "cap": "Estados Unidos",
-   "f": "¿Y le parece recíproco ese acuerdo? ¿Y para qué necesitaría la Argentina esas prestaciones…"
+   "f": "¿Hay una hipótesis de conflicto bélico?"
   },
   {
    "q": "Rosemblat",
-   "t": 3445,
-   "v": 32,
+   "t": 3446,
+   "v": 33,
    "cap": "ANDIS y Karina Milei",
    "f": "Usted dijo cuando arrancó esta entrevista que confía en mi honestidad intelectual, creo que…"
   },
   {
    "q": "Rosemblat",
-   "t": 697,
-   "v": 37,
-   "cap": "Jubilados",
-   "f": "500 mil pesos por mes? Más de 70 mil del bono. Y el bono está congelado desde marzo del 24. ¿A…"
+   "t": 4871,
+   "v": 35,
+   "cap": "Malvinas",
+   "f": "Bueno, pero es un aliado incondicional."
   }
  ],
  "positivo": [
   {
    "q": "Milei",
-   "t": 1770,
-   "v": 32,
-   "cap": "Amas de casa",
-   "f": "Yo, digamos, antes de correr la carrera presidencial, fui para diputados. Y una de las cosas…"
-  },
-  {
-   "q": "Milei",
-   "t": 2310,
+   "t": 2305,
    "v": 37,
    "cap": "Amas de casa",
    "f": "dedicó a los temas de capital humano estaba feliz claro digamos a nuestra estructura nuestra…"
   },
   {
    "q": "Milei",
-   "t": 5394,
+   "t": 1771,
+   "v": 31,
+   "cap": "Amas de casa",
+   "f": "Yo, digamos, antes de correr la carrera presidencial, fui para diputados. Y una de las cosas…"
+  },
+  {
+   "q": "Milei",
+   "t": 5397,
    "v": 44,
    "cap": "Estados Unidos",
    "f": "significa que tus productos pueden llegar a más personas en el mundo. Y cuanto más tus…"
   },
   {
    "q": "Rosemblat",
-   "t": 689,
-   "v": 38,
+   "t": 4871,
+   "v": 35,
+   "cap": "Malvinas",
+   "f": "Bueno, pero es un aliado incondicional."
+  },
+  {
+   "q": "Rosemblat",
+   "t": 3446,
+   "v": 33,
+   "cap": "ANDIS y Karina Milei",
+   "f": "Usted dijo cuando arrancó esta entrevista que confía en mi honestidad intelectual, creo que…"
+  },
+  {
+   "q": "Rosemblat",
+   "t": 691,
+   "v": 36,
    "cap": "Jubilados",
    "f": "La primera es, ¿qué puede comprar hoy, qué bienes y servicios puede comprar hoy, acceder hoy…"
-  },
-  {
-   "q": "Rosemblat",
-   "t": 6602,
-   "v": 43,
-   "cap": "Recesión",
-   "f": "pero dos horas de entrevista me parece que es un tiempo prudencial tenemos que cerrar el año…"
-  },
-  {
-   "q": "Rosemblat",
-   "t": 7305,
-   "v": 48,
-   "cap": "YPF",
-   "f": "Mirá, cuando yo miro los números... Primera vuelta 23, habla. Primera vuelta del 23. Sí, sí,"
   }
  ],
  "alivio": [
-  {
-   "de": "Caso $Libra",
-   "a": "Malvinas",
-   "t": 4733,
-   "M": [
-    56,
-    46
-   ],
-   "R": [
-    54,
-    42
-   ]
-  },
   {
    "de": "Economía y guerra",
    "a": "Amas de casa",
@@ -110,8 +97,21 @@
     54
    ],
    "R": [
-    59,
-    52
+    60,
+    49
+   ]
+  },
+  {
+   "de": "Caso $Libra",
+   "a": "Malvinas",
+   "t": 4733,
+   "M": [
+    56,
+    46
+   ],
+   "R": [
+    55,
+    42
    ]
   }
  ]

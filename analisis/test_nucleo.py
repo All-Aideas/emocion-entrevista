@@ -82,3 +82,7 @@ def test_picos_solo_si_habla():
 def test_reloj_quita_ruido_y_respeta_cortes():
     # 40 fragmentos de 10 s, hora con ruido de +-4 s y un corte real de 90 s en el 20
     A=np.arange(40)*10.; real=np.where(np.arange(40)>=20,90,0); H=A+real+np.tile([0,4,-4,1,-1],8); t=n.a_reloj_video(pd.DataFrame(dict(ini=A+1,fin=A+9)),dict(audio=A,hora=H),0); e=(t.ini-(A+1)-real).abs(); assert e.max()<=4 and e.mean()<1.5,(e.max(),e.mean())
+
+def test_alineacion_sin_retrocesos():
+    # medida contra el audio original: el atraso solo crece donde falta audio (corrimientos chicos, hasta 0,3 s)
+    a=json.load(open("alineacion.json")); d=np.array([x[1] for x in a]); assert (np.diff(d)>=-.31).all() and 460<d[-1]<500 and (np.diff(d)>5).sum()>=14

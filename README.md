@@ -46,10 +46,13 @@ El rostro (MediaPipe Face Landmarker, 478 puntos, y Pose Landmarker para el plan
 ## Publicar
 En Windows, doble clic en `publicar.bat`. Sube `docs/` a https://emocion-entrevista.web.app con Firebase Hosting.
 
+## Rastreo sobre el archivo
+Con una copia propia del video: `python analisis/rastreo.py momentos VIDEO SALIDA analisis/momentos.json` arma los fragmentos con su rastreo, y `todo` mide los gestos de la entrevista completa. Necesita `pip install mediapipe opencv-python-headless` y ffmpeg.
+
 ## Límites
 - Faltan unos 8 minutos que no están en el audio disponible.
-- Los tiempos pueden correrse unos 2 segundos. Cuando los dos se pisan, alguna frase puede quedar asignada al otro.
-- La activación sube con el enojo y también con el entusiasmo: hablando de Palermo, Milei sonrió y su voz marcó 48.
+- Los tiempos se ajustaron con el sonido original. Cuando los dos se pisan, alguna frase puede quedar asignada al otro.
+- La activación sube con el enojo y también con el entusiasmo: hablando de Palermo, Milei sonrió y su voz marcó 49.
 
 ## Carpetas
 - `docs/`: la página lista, con los modelos de MediaPipe (Apache 2.0).

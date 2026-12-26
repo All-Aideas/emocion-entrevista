@@ -1,7 +1,7 @@
 [
  {
   "q": "Milei",
-  "t": 356,
+  "t": 359,
   "e": "No coincide",
   "a": "El año pasado deportaron a 10.000 personas",
   "d": "Migraciones registró 772 expulsiones en 2025. Hubo 16.684 rechazos en frontera, que son otra cosa.",
@@ -10,7 +10,7 @@
  },
  {
   "q": "Milei",
-  "t": 704,
+  "t": 707,
   "e": "Coincide",
   "a": "La jubilación mínima es de 453 mil pesos",
   "d": "El haber de diciembre es de $453.797, sin contar el bono.",
@@ -19,7 +19,7 @@
  },
  {
   "q": "Rosemblat",
-  "t": 707,
+  "t": 710,
   "e": "Coincide",
   "a": "El bono a jubilados está congelado desde marzo de 2024",
   "d": "Sigue en $70.000 desde esa fecha.",
@@ -28,7 +28,7 @@
  },
  {
   "q": "Milei",
-  "t": 775,
+  "t": 777,
   "e": "Coincide en parte",
   "a": "La pobreza saltó a 57% y hoy es 32%",
   "d": "El 32,3% es del INDEC. El 57% es una proyección de la UCA para un solo mes, después corregida. INDEC contra INDEC, bajó de 41,7% a 32,3%.",
@@ -37,7 +37,7 @@
  },
  {
   "q": "Milei",
-  "t": 786,
+  "t": 785,
   "e": "No coincide",
   "a": "Los jubilados tienen el doble de ingresos que cuando asumió",
   "d": "La cuenta está en dólares. En poder de compra, la mínima está 10,9% abajo de noviembre de 2023 y el resto, 10% arriba.",
@@ -82,7 +82,7 @@
  },
  {
   "q": "Rosemblat",
-  "t": 2996,
+  "t": 2997,
   "e": "Coincide en parte",
   "a": "ANDIS pagó 4 millones un remedio de 92 mil",
   "d": "Coincide con la acusación judicial, pero $92.000 es lo que pagó la empresa que lo revendió, no el precio de mercado. La causa sigue abierta.",
@@ -100,7 +100,7 @@
  },
  {
   "q": "Milei",
-  "t": 5935,
+  "t": 5934,
   "e": "Coincide en parte",
   "a": "El Banco Central compró casi 18.000 millones de dólares este año",
   "d": "Llevaba 17.123 millones el día anterior a la entrevista.",
@@ -109,7 +109,7 @@
  },
  {
   "q": "Milei",
-  "t": 6293,
+  "t": 6291,
   "e": "Coincide",
   "a": "La canasta alimentaria bajó medio punto",
   "d": "Bajó 0,5% en noviembre. En los diez meses previos había subido 29,1%, más que la inflación general.",
@@ -118,7 +118,7 @@
  },
  {
   "q": "Rosemblat",
-  "t": 8145,
+  "t": 8144,
   "e": "Coincide en parte",
   "a": "El municipio de Río financió el show de los Stones de 2006",
   "d": "Puso cerca del 16%. El resto lo pagaron dos empresas de telefonía.",

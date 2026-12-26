@@ -11,3 +11,5 @@
 - Botón "Ir al código" en lugar de "Ver en YouTube". Objetivo: que cualquiera pueda reproducirlo y obtener lo mismo (`python reproducir.py`).
 - Alivio: Malvinas (después de $Libra) y Amas de casa (después de economía y guerra). Primeros dos en las 7 combinaciones de pesos probadas.
 - "Positivo" describe cómo sonaron. No se dice que estuvieran felices.
+- César pasó el archivo de la entrevista (360p). En el artifact van solo fragmentos; YouTube sigue bloqueado ahí adentro.
+- Sonrisas: Patria y fútbol, 33% contra 15% de Milei en toda la entrevista. Primero con los 4 umbrales probados. Rosemblat, 1%.

@@ -23,3 +23,5 @@
 - Reproducción desde el audio en Colab: idéntica (12 de 12 picos, 0,00 de diferencia).
 - El artifact puede arrancar solo con el rastreo grabado (puntos, sin imagen). Falta la grabación, que necesita el permiso de César para compartir la pestaña.
 - Otra IA rehízo `main` con un diseño sobrio. Esta versión quedó en la rama `pantalla-azul` hasta que César elija.
+- Con el archivo original se midió el desfase real de los datos: entre 1 y 4 s según el tramo. Se alineó contra el sonido y aparecieron los 17 cortes del audio de Chequeado. Un pico se movió 34 s (0:51:02 a 0:51:36). Las conclusiones no cambiaron.
+- Rastreo offline con MediaPipe (`analisis/rastreo.py`): nombres correctos en los 26 cuadros revisados a ojo.

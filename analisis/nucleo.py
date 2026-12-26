@@ -148,11 +148,11 @@ def medir_preguntas(turnos, serie, previo=60, minimo=4, ventana=90, habla_min=8)
     return pd.DataFrame(out, columns=C).sort_values("durante", ascending=False).reset_index(drop=True)
 
 @paso
-def a_reloj_video(trozos, reloj, desfase):
+def a_reloj_video(trozos, reloj, desfase, suavizar=True):
     """Pasa los tiempos del audio de Chequeado (sin las partes que no publico) al reloj del video."""
     A, H = np.array(reloj["audio"]), np.array(reloj["hora"], dtype=float); t = trozos.copy()
     # la hora de cada fragmento viene con unos segundos de ruido; el atraso real solo cambia donde falta audio
-    H = A + pd.Series(H - A).rolling(7, center=True, min_periods=1).median().to_numpy() if len(A) > 7 else H
+    H = A + pd.Series(H - A).rolling(7, center=True, min_periods=1).median().to_numpy() if suavizar and len(A) > 7 else H
     k = np.clip(np.searchsorted(A, trozos["ini"], side="right") - 1, 0, len(A) - 1); corr = H[k] - A[k] + desfase
     for c in ("ini", "fin"): t[c] = trozos[c] + corr   # la misma correccion para los dos: la frase conserva su duracion
     if not np.allclose(t.fin - t.ini, trozos.fin - trozos.ini): raise ValueError("el cambio de reloj altero la duracion de las frases")
