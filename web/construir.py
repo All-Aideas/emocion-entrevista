@@ -15,7 +15,7 @@ def construir():
     rutas = {
         "DATOS": ROOT / "analisis" / "datos.json",
         "HUD": ROOT / "analisis" / "hud.json",
-        "MALLA": WEB / "malla.json",
+
         "CHEQUEO": ROOT / "analisis" / "chequeo.json",
     }
     for clave, ruta in rutas.items():

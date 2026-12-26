@@ -1,8 +1,4 @@
-"""Pruebas del sitio con reproductor y asistente simulados.
-
-Con --rastreo se necesita EMO_QA con prueba.webm de tres planos y tv/
-(paquete local de MediaPipe). La prueba optativa captura su propia pestaña.
-"""
+"""Pruebas de la portada, reproducción y navegación sin captura de pantalla."""
 import argparse
 import functools
 import http.server
@@ -14,11 +10,6 @@ import threading
 from playwright.sync_api import sync_playwright
 from construir import DESTINO, VERSION, construir
 
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--rastreo", action="store_true")
-args = parser.parse_args()
-if args.rastreo and "EMO_QA" not in os.environ:
-    parser.error("Definí EMO_QA para las pruebas con video.")
 if DESTINO.read_text(encoding="utf-8") != construir():
     raise SystemExit("Antes de probar, ejecutá python web/construir.py")
 QA = Path(os.environ.get("EMO_QA", "."))
@@ -37,24 +28,13 @@ sv = http.server.ThreadingHTTPServer(
 threading.Thread(target=sv.serve_forever, daemon=True).start()
 URL = f"http://127.0.0.1:{sv.server_port}/"
 falso="window.YT={Player:function(d,o){const v=document.createElement('video');v.src='/prueba.webm';v.loop=true;v.style='width:100%;height:100%;display:block';d.replaceWith(v);let o0=o.playerVars.start,t0=performance.now(),s=2;window._y=this;window._v=v;const t=()=>s==1?o0+(performance.now()-t0)/1000:o0;this.getPlayerState=()=>s;this.getCurrentTime=t;this.seekTo=x=>{o0=x;t0=performance.now()};this.playVideo=()=>{t0=performance.now();s=1;v.play();o.events.onStateChange({data:1})};this.pauseVideo=()=>{o0=t();s=2;v.pause();o.events.onStateChange({data:2})};window._id=o.videoId;window._start=o.playerVars.start;setTimeout(()=>o.events.onReady(),20)}};onYouTubeIframeAPIReady()"
-if not args.rastreo:
-    falso = falso.replace("v.src='/prueba.webm';", "").replace("v.play();", "")
-
+falso = falso.replace("v.src='/prueba.webm';", "").replace("v.play();", "")
 
 def rutas(g):
     g.route("**/iframe_api", lambda r: r.fulfill(body=falso, content_type="text/javascript"))
-    if not args.rastreo:
-        return
-    g.route("**/prueba.webm", lambda r: r.fulfill(path=QA / "prueba.webm", content_type="video/webm"))
-
-    def cdn(r):
-        p=QA/'tv'/r.request.url.split(VER+'/')[1]; r.fulfill(path=str(p),content_type='application/wasm' if p.suffix=='.wasm' else 'text/javascript',headers={'access-control-allow-origin':'*'})
-    g.route('**/npm/@mediapipe/**',cdn)
-
 
 with sync_playwright() as p:
-    flags = ["--auto-accept-this-tab-capture", "--autoplay-policy=no-user-gesture-required",
-             "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] if args.rastreo else []
+    flags = []
     b = p.chromium.launch(channel="chrome", args=flags)
     er = []
 
@@ -76,27 +56,14 @@ with sync_playwright() as p:
     assert g.locator("#yt").is_visible() and not g.locator("#esc").is_visible()
     assert g.evaluate("_id") == "lRtb_E_ve3k" and g.evaluate("_start") == 0
     assert g.locator("#donde").inner_text().startswith("0:00:00")
-    assert g.locator("#vM").inner_text() == g.locator("#vR").inner_text() == "–"
+    assert g.locator(".tri section").count() == 3
+    assert g.locator("#marked").is_visible()
+    assert g.locator(".pair canvas").count() == 2
+    assert not g.locator("#vivo,#switchMask,#activate").count()
     g.locator(".mr").first.locator("i").nth(51).click()
     assert "0:51:00" in g.locator("#donde").inner_text()
     assert "Minuto 51" in g.locator("#mq").inner_text() and "84" in g.locator("#mt").inner_text()
-    if args.rastreo:
-        # 2. rastreo en vivo capturando la pestaña, con los tres tipos de plano de la entrevista
-        g.locator('#vivo').click(); g.wait_for_function("document.getElementById('estado').innerText.includes('en plano')",timeout=90000)
-        def plano(t,cond,foto):
-            g.evaluate(f'_v.currentTime={t}'); g.wait_for_function(cond,timeout=60000); g.wait_for_timeout(2500); g.screenshot(path=foto); return g.locator('#estado').inner_text()
-        e=lambda k:f"document.getElementById('e{k}').innerText"
-        print('   general:',plano(.3,f"{e('M')}.includes('mirada')&&{e('R')}.includes('mirada')&&document.getElementById('estado').innerText.startsWith('2 ')",capturas/'q2a.png'))
-        print('   camisa celeste:',plano(12.3,f"{e('M')}.includes('mirada')&&{e('R')}.includes('Fuera')",capturas/'q2b.png'))
-        print('   remera negra:',plano(24.3,f"{e('R')}.includes('mirada')&&{e('M')}.includes('Fuera')",capturas/'q2c.png'))
-        a=g.evaluate("(()=>{const e=document.getElementById('esc').getBoundingClientRect(),y=document.getElementById('yt').getBoundingClientRect(),v=document.getElementById('vivo').getBoundingClientRect();return[e.width/y.width,v.top-e.bottom]})()"); assert a[0]>1.4 and 0<=a[1]<30,a
-        g.locator('#vivo').click(); assert not g.locator('#esc').is_visible() and g.locator('#yt').is_visible(); g.close(); print('2 rastreo ok; detener ok')
-        # 3. archivo propio
-        g=abrir(); g.set_input_files('#fi',str(QA/'prueba.webm')); g.wait_for_function("document.getElementById('estado').innerText.startsWith('2 ')",timeout=90000); g.wait_for_timeout(2500); assert not g.locator('#yt').is_visible(); g.screenshot(path=capturas/'q3_archivo.png'); g.close(); print('3 archivo ok')
-    else:
-        g.close()
-        print("Rastreo con video omitido. Se activa con --rastreo.")
-
+    g.close()
     for W, HH in ((360, 800), (390, 844), (1440, 900)):
         g = abrir(W, HH)
         assert g.locator("#g circle").count() == g.locator("#pk .fila").count() == 12
@@ -135,10 +102,7 @@ with sync_playwright() as p:
     g.locator("#capitulos").screenshot(path=capturas / "entrevista-capitulos.png")
     g.close()
     g = abrir(ini="window.claude={use:async()=>async(t,o)=>{window._p=t;return{text:'respuesta de prueba'}}}")
-    assert g.locator("#falta").is_visible() and "lRtb_E_ve3k" in g.locator("#yl2").get_attribute("href")
-    g.locator("#play").click()
-    g.wait_for_timeout(1500)
-    assert not g.locator("#donde").inner_text().startswith("0:00:00")
+    assert "lRtb_E_ve3k" in g.locator("#yl").get_attribute("href")
     g.fill("#q", "¿Qué representa el índice?")
     g.click("#fp button")
     assert "respuesta de prueba" in g.locator("#log").inner_text()

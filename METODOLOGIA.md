@@ -59,9 +59,18 @@ El [análisis de sensibilidad](analisis/datos_pagina.py) permite examinar siete 
 
 ## Seguimiento visual y privacidad
 
-El reproductor consulta YouTube. Si se activa el seguimiento, el navegador carga MediaPipe desde jsDelivr y los archivos de modelos del sitio. El código procesa la imagen localmente y no guarda ni sube la captura. Conviene compartir únicamente la pestaña de la entrevista y detener la captura al terminar. El análisis de voz y texto ya está calculado y no se vuelve a ejecutar sobre archivos locales.
+La versión pública reproduce YouTube y muestra una vista previa estática. Los 68 puntos por cara se obtuvieron una vez con face-api.js 0.22.2 sobre los recortes izquierdo y derecho de la portada de Gelatina. Están en la plantilla. No hay acceso a cámara ni captura de pantalla.
 
-La posición en el plano general, la ropa y el movimiento de la boca orientan las etiquetas de los recortes. Pueden fallar con otros planos. La variación gestual usa una referencia que se construye durante esa sesión. La malla genérica de la vista inicial es ilustrativa. En un entorno compatible con Claude, la consulta libre envía la pregunta y datos resumidos al servicio. Los botones de consulta funcionan localmente.
+Para el seguimiento sincronizado, colocar una copia autorizada de la entrevista en `docs/entrevista.mp4`, con frecuencia constante, el montaje original y el mismo inicio. Usar Python 3.12 y ejecutar desde la raíz
+
+```bash
+python -m pip install -r web/requirements-rostros.txt
+python web/procesar.py
+```
+
+MediaPipe calcula hasta dos caras a 12 muestras por segundo y conserva 468 puntos por cara en bloques de diez segundos en `docs/puntos/`. Se verifica la huella del video para reutilizar los datos. Al finalizar, `docs/vistas.js` activa las vistas sincronizadas. Los recortes se ordenan de izquierda a derecha sin asignar identidades. Los perfiles y cortes pueden causar errores. El índice de voz y texto se mantiene separado.
+
+El MP4 y los bloques locales quedan fuera de Git. Mantener `docs/vistas.js` en false para una publicación que no incluya ambos. Para publicar el modo sincronizado se necesita permiso para alojar el video y espacio suficiente para el MP4 y los datos. Servir el MP4 con soporte de rangos y el JSON con compresión.
 
 ## Anexo de fuentes
 
@@ -89,7 +98,7 @@ python -m pytest -q analisis
 python web/qa_web.py
 ```
 
-La prueba opcional `python web/qa_web.py --rastreo` requiere definir `EMO_QA` con un archivo de prueba `prueba.webm` y el paquete local de MediaPipe en `tv/`. Se esperan tres planos, general al inicio, camisa celeste a los 12 s y remera negra a los 24 s. El material de prueba externo no viene en el repositorio.
+La prueba de interfaz usa el modo de portada y simula el reproductor de YouTube.
 
 **Recalcular desde el audio** es un proceso distinto. Usá una sesión nueva de Google Colab con GPU para ejecutar [el notebook](emocion_entrevista.ipynb). Descargá `resultado.json` desde los archivos de esa sesión y guardalo localmente en `analisis/`. Ese archivo contiene texto completo y está excluido de Git. Desde la raíz, ejecutá los siguientes pasos.
 

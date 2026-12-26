@@ -19,3 +19,5 @@ preguntas.json
 .ipynb_checkpoints/
 .venv/
 .env
+
+docs/puntos/

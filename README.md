@@ -27,7 +27,7 @@ En Windows, con Python instalado, abrí [abrir.bat](abrir.bat). También podés 
 python -m http.server 8765 --bind 127.0.0.1 --directory docs
 ```
 
-La página incluye los datos precalculados. El video se carga desde YouTube. El seguimiento visual es opcional y requiere compartir la pestaña de la entrevista o elegir una copia local sincronizada. Las imágenes del rostro quedan fuera del cálculo.
+La [web publicada](https://voz-y-texto-entrevista.velvetpepper32.chatgpt.site) tiene tres vistas. En la versión con YouTube, la malla y los recortes se muestran sobre la portada estática. La voz y el texto siguen el tiempo del video. Para sincronizar las tres vistas con una copia autorizada, consultá el [procesamiento único](METODOLOGIA.md#seguimiento-visual-y-privacidad).
 
 ## Qué se puede revisar
 
