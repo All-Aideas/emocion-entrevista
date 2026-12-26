@@ -22,12 +22,18 @@ with sync_playwright() as p:
     # 1. pantalla inicial con el reproductor
     g=abrir(); assert g.locator('#yt').is_visible() and not g.locator('#esc').is_visible() and g.locator('#vivo').is_visible() and g.evaluate('_id')=='lRtb_E_ve3k'; g.screenshot(path='/tmp/q1_inicio.png')
     g.locator('.mr').first.locator('i').nth(51).click(); assert '0:51:00' in g.locator('#donde').inner_text() and 'Minuto 51' in g.locator('#mq').inner_text() and '84' in g.locator('#mt').inner_text(); print('1 inicio y minutos ok')
-    # 2. rastreo en vivo capturando la pestaña
-    g.locator('#vivo').click(); g.wait_for_function("document.getElementById('of').innerText.includes('Boca')",timeout=90000); g.wait_for_timeout(9000); g.screenshot(path='/tmp/q2_vivo.png')
-    tx=g.locator('#estado').inner_text(); assert '1 rostro' in tx and '478' in tx,tx; print('2 rastreo ok:',tx,'|',g.locator('#of').inner_text().replace('\n',' ')); assert g.locator('#esc').is_visible() and g.locator('#yt').is_visible(); hueco=g.evaluate("document.getElementById('vivo').getBoundingClientRect().top-document.getElementById('esc').getBoundingClientRect().bottom"); assert 0<=hueco<40,hueco
-    print('   aviso:',g.locator('#aviso').inner_text()); g.locator('#vivo').click(); assert not g.locator('#esc').is_visible(); g.close(); print('   detener ok')
+    # 2. rastreo en vivo capturando la pestaña, con los tres tipos de plano de la entrevista
+    g.locator('#vivo').click(); g.wait_for_function("document.getElementById('estado').innerText.includes('en plano')",timeout=90000)
+    def plano(t,cond,foto):
+        g.evaluate(f'_v.currentTime={t}'); g.wait_for_function(cond,timeout=60000); g.wait_for_timeout(2500); g.screenshot(path=foto); return g.locator('#estado').inner_text()
+    e=lambda k:f"document.getElementById('e{k}').innerText"
+    print('   general:',plano(.3,f"{e('M')}.includes('mira')&&{e('R')}.includes('mira')&&document.getElementById('estado').innerText.startsWith('2 ')",'/tmp/q2a.png'))
+    print('   camisa celeste:',plano(12.3,f"{e('M')}.includes('mira')&&{e('R')}.includes('Fuera')",'/tmp/q2b.png'))
+    print('   remera negra:',plano(24.3,f"{e('R')}.includes('mira')&&{e('M')}.includes('Fuera')",'/tmp/q2c.png'))
+    a=g.evaluate("(()=>{const e=document.getElementById('esc').getBoundingClientRect(),y=document.getElementById('yt').getBoundingClientRect(),v=document.getElementById('vivo').getBoundingClientRect();return[e.width/y.width,v.top-e.bottom]})()"); assert a[0]>1.4 and 0<=a[1]<30,a
+    g.locator('#vivo').click(); assert not g.locator('#esc').is_visible() and g.locator('#yt').is_visible(); g.close(); print('2 rastreo ok; detener ok')
     # 3. archivo propio
-    g=abrir(); g.set_input_files('#fi',str(QA/'prueba.webm')); g.wait_for_function("document.getElementById('of').innerText.includes('Boca')",timeout=90000); g.wait_for_timeout(2500); assert not g.locator('#yt').is_visible(); g.screenshot(path='/tmp/q3_archivo.png'); g.close(); print('3 archivo ok')
+    g=abrir(); g.set_input_files('#fi',str(QA/'prueba.webm')); g.wait_for_function("document.getElementById('estado').innerText.startsWith('2 ')",timeout=90000); g.wait_for_timeout(2500); assert not g.locator('#yt').is_visible(); g.screenshot(path='/tmp/q3_archivo.png'); g.close(); print('3 archivo ok')
     # 4. secciones, chequeo y respuestas
     for W,HH in ((390,844),(1440,900)):
         g=abrir(W,HH); assert g.locator('#g circle').count()==12 and g.locator('#pk .fila').count()==12 and g.locator('.ck').count()==14 and g.locator('.ck a[href^=http]').count()==14
@@ -36,6 +42,6 @@ with sync_playwright() as p:
         r=g.locator('#log').inner_text(); assert 'undefined' not in r and 'NaN' not in r; assert not g.locator('#fp').is_visible(); g.screenshot(path=f'/tmp/q4_{W}.png',full_page=True); g.close()
     print('4 secciones ok')
     # 5. version artifact, con bot simulado
-    g=abrir(ini="window.claude={use:async()=>async(t,o)=>{window._p=t;return{text:'respuesta de prueba'}}}"); assert g.locator('#esc').is_visible() and not g.locator('#yt').is_visible(); g.wait_for_timeout(700); g.screenshot(path='/tmp/q5_artifact.png')
+    g=abrir(ini="window.claude={use:async()=>async(t,o)=>{window._p=t;return{text:'respuesta de prueba'}}}"); assert g.locator('#falta').is_visible() and not g.locator('#yt').is_visible() and 'lRtb_E_ve3k' in g.locator('#yl2').get_attribute('href'); g.wait_for_timeout(700); g.screenshot(path='/tmp/q5_artifact.png')
     t0=g.locator('#donde').inner_text(); g.locator('#play').click(); g.wait_for_timeout(1500); assert g.locator('#donde').inner_text()!=t0; g.fill('#q','¿tema?'); g.click('#fp button'); g.wait_for_timeout(300); assert 'respuesta de prueba' in g.locator('#log').inner_text() and 'Migraciones' in g.evaluate('_p'); print('5 artifact y bot ok')
     assert not er,er; print('QA web ok')

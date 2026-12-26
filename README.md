@@ -6,6 +6,6 @@ Mide, segundo a segundo y para los dos, la tensión en la voz y en lo dicho en l
 - `analisis/`: cálculo, modelos y pruebas. `python -m pytest test_nucleo.py`
 - `web/`: plantilla y pruebas de la página. `python qa_web.py` rearma `docs/index.html` y prueba todo, incluido el rastreo.
 
-**No detecta mentiras ni emociones internas.** Compara señales de la voz y del texto con lo habitual de cada persona. El rastreo del rostro (478 puntos, MediaPipe Face Landmarker, Apache 2.0) se ve en vivo y no entra en el índice. No mide pulso, pupilas ni sudor.
+**No detecta mentiras ni emociones internas.** Compara señales de la voz y del texto con lo habitual de cada persona. El rastreo (MediaPipe Face Landmarker, 478 puntos por cara, y Pose Landmarker para el plano general y los perfiles; Apache 2.0) se ve en vivo sobre la entrevista, con un recorte de cada cara, y no entra en el índice. No mide pulso, pupilas ni sudor.
 
 Audio y hablantes de referencia: [Chequeado](https://chequeado.com/transcripcion-en-vivo/transcripcion/20261223-153634-cf8d). La transcripción completa y el audio no se incluyen en el repo.
