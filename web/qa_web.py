@@ -1,31 +1,41 @@
-# QA de la pagina: python3 qa_web.py
+"""QA de la pagina: rearma docs/index.html y prueba pantalla, rastreo en vivo, archivo, version artifact y bot.
+Necesita playwright y Chrome. Carpeta EMO_QA (por defecto /tmp/t): prueba.webm (video con una cara) y tv/ (paquete @mediapipe/tasks-vision)."""
 from playwright.sync_api import sync_playwright
-import pathlib
-d=open('../analisis/datos.json').read().replace('<','\\u003c'); c=open('../analisis/chequeo.json').read().replace('<','\\u003c'); s=(open('plantilla.html').read().replace('__DATOS__',d).replace('__CHEQUEO__',c)); pathlib.Path('index.html').write_text(s); pathlib.Path('../docs/index.html').write_text(s)
+import pathlib,http.server,threading,functools,os,re,sys
+QA=pathlib.Path(os.environ.get('EMO_QA','/tmp/t')); A=pathlib.Path('../analisis'); VER='1.3.0'; le=lambda p:pathlib.Path(p).read_text().replace('<','\\u003c')
+s=pathlib.Path('plantilla.html').read_text()
+for k,p in (('DATOS',A/'datos.json'),('HUD',A/'hud.json'),('MALLA','malla.json'),('CHEQUEO',A/'chequeo.json')): s=s.replace(f'__{k}__',le(p))
+s=s.replace('__VER__',VER); assert not re.search(r'__[A-Z]+__',s); pathlib.Path('index.html').write_text(s); pathlib.Path('../docs/index.html').write_text(s)
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a):pass
+sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='../docs')); threading.Thread(target=sv.serve_forever,daemon=True).start(); URL=f'http://127.0.0.1:{sv.server_port}/'
+falso="window.YT={Player:function(d,o){const v=document.createElement('video');v.src='/prueba.webm';v.loop=true;v.style='width:100%;height:100%;display:block';d.replaceWith(v);let o0=o.playerVars.start,t0=performance.now(),s=2;window._y=this;window._v=v;const t=()=>s==1?o0+(performance.now()-t0)/1000:o0;this.getPlayerState=()=>s;this.getCurrentTime=t;this.seekTo=x=>{o0=x;t0=performance.now()};this.playVideo=()=>{t0=performance.now();s=1;v.play();o.events.onStateChange({data:1})};this.pauseVideo=()=>{o0=t();s=2;v.pause();o.events.onStateChange({data:2})};window._id=o.videoId;setTimeout(()=>o.events.onReady(),20)}};onYouTubeIframeAPIReady()"
+def rutas(g):
+    g.route('**/iframe_api',lambda r:r.fulfill(body=falso,content_type='text/javascript')); g.route('**/prueba.webm',lambda r:r.fulfill(path=str(QA/'prueba.webm'),content_type='video/webm'))
+    def cdn(r):
+        p=QA/'tv'/r.request.url.split(VER+'/')[1]; r.fulfill(path=str(p),content_type='application/wasm' if p.suffix=='.wasm' else 'text/javascript',headers={'access-control-allow-origin':'*'})
+    g.route('**/npm/@mediapipe/**',cdn)
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); er=[]
-    for W,H,esq in ((390,844,'dark'),(1240,900,'light')):
-        g=b.new_page(viewport=dict(width=W,height=H),color_scheme=esq); g.on('pageerror',lambda e:er.append(str(e))); g.goto('file://'+str(pathlib.Path('index.html').resolve()),wait_until='domcontentloaded'); g.wait_for_timeout(1200)
-        assert g.evaluate('document.documentElement.scrollWidth<=innerWidth'),'desborda'
-        assert g.locator('#g circle').count()==12 and g.locator('#pk .fila').count()==12 and g.locator('#pg .fila').count()==8
-        g.locator('#pk .fila').nth(6).click(); assert g.locator('#vR').inner_text()=='88' and '2:17:35' in g.locator('#donde').inner_text() and 't=8251s' in g.locator('#yt').get_attribute('href')
-        assert g.locator('.ck').count()==14 and g.locator('.ck a[href^=http]').count()==14; g.locator('[data-c=Rosemblat]').click(); assert g.locator('.ck').count()==4; g.locator('.ck button').first.click(); assert '0:11:47' in g.locator('#donde').inner_text(); g.locator('[data-c=""]').click()
-        g.locator('[data-p=Milei]').click(); assert g.locator('[data-p=Milei]').get_attribute('aria-pressed')=='true'
-        t0=g.locator('#donde').inner_text(); g.locator('#play').click(); g.wait_for_timeout(2300); g.locator('#play').click(); assert g.locator('#donde').inner_text()!=t0
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--auto-accept-this-tab-capture','--autoplay-policy=no-user-gesture-required','--use-angle=swiftshader','--enable-unsafe-swiftshader']); er=[]
+    def abrir(W=1440,HH=900,url=URL,ini=None):
+        g=b.new_page(viewport=dict(width=W,height=HH)); g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda m:print('   ',m.text) if m.text.startswith('[') else None); rutas(g); ini and g.add_init_script(ini); g.goto(url,wait_until='domcontentloaded'); g.wait_for_timeout(900); assert g.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'desborda {W}'; return g
+    # 1. pantalla inicial con el reproductor
+    g=abrir(); assert g.locator('#yt').is_visible() and not g.locator('#esc').is_visible() and g.locator('#vivo').is_visible() and g.evaluate('_id')=='lRtb_E_ve3k'; g.screenshot(path='/tmp/q1_inicio.png')
+    g.locator('.mr').first.locator('i').nth(51).click(); assert '0:51:00' in g.locator('#donde').inner_text() and 'Minuto 51' in g.locator('#mq').inner_text() and '84' in g.locator('#mt').inner_text(); print('1 inicio y minutos ok')
+    # 2. rastreo en vivo capturando la pestaña
+    g.locator('#vivo').click(); g.wait_for_function("document.getElementById('of').innerText.includes('Boca')",timeout=90000); g.wait_for_timeout(9000); g.screenshot(path='/tmp/q2_vivo.png')
+    tx=g.locator('#estado').inner_text(); assert '1 rostro' in tx and '478' in tx,tx; print('2 rastreo ok:',tx,'|',g.locator('#of').inner_text().replace('\n',' ')); assert g.locator('#esc').is_visible() and g.locator('#yt').is_visible(); hueco=g.evaluate("document.getElementById('vivo').getBoundingClientRect().top-document.getElementById('esc').getBoundingClientRect().bottom"); assert 0<=hueco<40,hueco
+    print('   aviso:',g.locator('#aviso').inner_text()); g.locator('#vivo').click(); assert not g.locator('#esc').is_visible(); g.close(); print('   detener ok')
+    # 3. archivo propio
+    g=abrir(); g.set_input_files('#fi',str(QA/'prueba.webm')); g.wait_for_function("document.getElementById('of').innerText.includes('Boca')",timeout=90000); g.wait_for_timeout(2500); assert not g.locator('#yt').is_visible(); g.screenshot(path='/tmp/q3_archivo.png'); g.close(); print('3 archivo ok')
+    # 4. secciones, chequeo y respuestas
+    for W,HH in ((390,844),(1440,900)):
+        g=abrir(W,HH); assert g.locator('#g circle').count()==12 and g.locator('#pk .fila').count()==12 and g.locator('.ck').count()==14 and g.locator('.ck a[href^=http]').count()==14
+        g.locator('[data-c=Rosemblat]').click(); assert g.locator('.ck').count()==4; g.locator('#pk .fila').nth(1).click(); assert '2:17:3' in g.locator('#donde').inner_text(),g.locator('#donde').inner_text()
         for i in range(4): g.locator('#rap button').nth(i).click()
-        r=g.locator('#log').inner_text(); assert 'undefined' not in r and 'NaN' not in r; assert not g.locator('#fq').is_visible()
-        g.screenshot(path=f'v{W}.png',full_page=True)
-        if W==390: print(r)
-        g.close()
-        # bot con un Claude simulado
-        g=b.new_page(); g.add_init_script("window.claude={use:async()=>async(t,o)=>{window._p=t;o.onText({text:'ok'});return{text:'respuesta de prueba'}}}"); g.goto('file://'+str(pathlib.Path('index.html').resolve()),wait_until='domcontentloaded'); g.fill('#q','¿tema?'); g.click('#fq button'); g.wait_for_timeout(300)
-        assert 'respuesta de prueba' in g.locator('#log').inner_text() and 'ANDIS' in g.evaluate('_p') and 'Migraciones' in g.evaluate('_p'); g.close()
-    # video: reproductor simulado, servido por http
-    import http.server,threading,functools
-    sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory='../docs')); threading.Thread(target=sv.serve_forever,daemon=True).start()
-    falso="window.YT={Player:function(d,o){let t=0,s=2;window._y=this;this.getPlayerState=()=>s;this.getCurrentTime=()=>t;this.seekTo=x=>t=x;this.playVideo=()=>{s=1;o.events.onStateChange({data:1})};this.pauseVideo=()=>{s=2;o.events.onStateChange({data:2})};window._id=o.videoId;setTimeout(()=>o.events.onReady(),20)}};onYouTubeIframeAPIReady()"
-    g=b.new_page(); g.on('pageerror',lambda e:er.append(str(e))); g.route('**/iframe_api',lambda r:r.fulfill(body=falso,content_type='text/javascript')); g.goto(f'http://127.0.0.1:{sv.server_port}/',wait_until='domcontentloaded'); g.wait_for_timeout(500)
-    assert g.locator('#cine').is_visible() and g.evaluate('_id')=='lRtb_E_ve3k'
-    g.locator('#pk .fila').nth(1).click(); assert g.evaluate('_y.getCurrentTime()')==3059 and g.locator('#play').inner_text()=='Pausar'
-    g.evaluate('_y.seekTo(6000)'); g.wait_for_timeout(600); assert '1:40:00' in g.locator('#donde').inner_text(); g.locator('#play').click(); assert g.evaluate('_y.getPlayerState()')==2; g.close()
+        r=g.locator('#log').inner_text(); assert 'undefined' not in r and 'NaN' not in r; assert not g.locator('#fp').is_visible(); g.screenshot(path=f'/tmp/q4_{W}.png',full_page=True); g.close()
+    print('4 secciones ok')
+    # 5. version artifact, con bot simulado
+    g=abrir(ini="window.claude={use:async()=>async(t,o)=>{window._p=t;return{text:'respuesta de prueba'}}}"); assert g.locator('#esc').is_visible() and not g.locator('#yt').is_visible(); g.wait_for_timeout(700); g.screenshot(path='/tmp/q5_artifact.png')
+    t0=g.locator('#donde').inner_text(); g.locator('#play').click(); g.wait_for_timeout(1500); assert g.locator('#donde').inner_text()!=t0; g.fill('#q','¿tema?'); g.click('#fp button'); g.wait_for_timeout(300); assert 'respuesta de prueba' in g.locator('#log').inner_text() and 'Migraciones' in g.evaluate('_p'); print('5 artifact y bot ok')
     assert not er,er; print('QA web ok')

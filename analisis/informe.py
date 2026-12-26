@@ -1,7 +1,7 @@
 import json, numpy as np, pandas as pd
 from nucleo import *
 j=json.load(open('resultado.json')); R=pd.DataFrame(j['reloj']); T=a_reloj_video(pd.DataFrame(j['trozos']),R,11.7)
-CAP=[("Apertura",0),("Jubilados",58),("Economía y guerra",1224),("Amas de casa",1561),("ANDIS y Karina Milei",2981),("Casta y Justicia",3454),("Patria",3958),("Caso $Libra",4175),("Malvinas",4733),("Estados Unidos",5295),("Recesión",6004),("YPF",6627),("Elecciones 2027",7339),("Victoria Villarruel",7394),("Lali",7980),("Cierre",8378)]
+CAP=[("Apertura",0),("Jubilados",58),("Economía y guerra",1224),("Amas de casa",1561),("ANDIS y Karina Milei",2981),("Casta y Justicia",3454),("Patria",3958),("Caso $Libra",4175),("Malvinas",4733),("Estados Unidos",5295),("Recesión",6004),("YPF",6627),("Elecciones 2027",7339),("Victoria Villarruel",7394),("Lali",7980),("Cierre",8382)]
 cap=lambda t:[c for c,x in CAP if t>=x][-1]
 S=serie_tension(pd.DataFrame(columns=["t","quien","cara_neg"]),T,["Milei","Rosemblat"],0,8455)
 S["cap"]=S.t.map(cap); hab=S[S.cobertura>0]

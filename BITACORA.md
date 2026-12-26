@@ -13,3 +13,6 @@
 - La transcripción completa queda fuera del repo público.
 - Sumado el chequeo de datos (`analisis/chequeo.py`). Etiquetas neutras: coincide, coincide en parte, no coincide, en discusión.
 - Límite conocido: cuando los dos se pisan, alguna frase queda asignada al otro (por ejemplo, 2:15:07).
+- Rediseño completo pedido por César: azul, video principal, rastreo sobre el video, minuto a minuto.
+- Error grave corregido en `a_reloj_video`: el final de cada frase se convertía dos veces y quedaba hasta 111 s corrido. Afectaba índice, picos, promedios y preguntas publicados antes. La conclusión cambió: a Milei lo tensó más Lali, no ANDIS. Prueba nueva: la frase conserva su duración.
+- La hora de cada fragmento traía unos 2 s de ruido. Se filtra sin tocar los cortes reales, con su prueba.

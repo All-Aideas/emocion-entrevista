@@ -1,11 +1,11 @@
 # Emoción entrevista
 Mide, segundo a segundo y para los dos, la tensión en la voz y en lo dicho en la entrevista de Pedro Rosemblat a Javier Milei (Gelatina, 23/12/2026).
 
-- `docs/index.html`: la web, lista para GitHub Pages, con el video oficial de YouTube sincronizado con la curva.
+- `docs/index.html`: la web, lista para GitHub Pages, con el video de YouTube como pantalla principal y el rastreo del rostro y de la voz encima. El rastreo pide compartir la propia pestaña (Chrome o Edge de escritorio) y corre en el equipo: no graba ni envía nada. También acepta un archivo de video.
 - `emocion_entrevista.ipynb`: el análisis. Corre en Colab con GPU T4 y genera `resultado.json`.
 - `analisis/`: cálculo, modelos y pruebas. `python -m pytest test_nucleo.py`
-- `web/`: plantilla y pruebas de la página. `python qa_web.py` rearma `docs/index.html`.
+- `web/`: plantilla y pruebas de la página. `python qa_web.py` rearma `docs/index.html` y prueba todo, incluido el rastreo.
 
-**No detecta mentiras ni emociones internas.** Compara señales de la voz y del texto con lo habitual de cada persona. No incluye rostros.
+**No detecta mentiras ni emociones internas.** Compara señales de la voz y del texto con lo habitual de cada persona. El rastreo del rostro (478 puntos, MediaPipe Face Landmarker, Apache 2.0) se ve en vivo y no entra en el índice. No mide pulso, pupilas ni sudor.
 
 Audio y hablantes de referencia: [Chequeado](https://chequeado.com/transcripcion-en-vivo/transcripcion/20261223-153634-cf8d). La transcripción completa y el audio no se incluyen en el repo.

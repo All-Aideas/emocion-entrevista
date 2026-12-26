@@ -73,5 +73,12 @@ def test_voces_desbalanceadas():
     t,ac=n.voces_por_ejemplo(np.array(E),pd.DataFrame(tr),ref); assert (t.quien==real).mean()>.95
 def test_reloj():
     t=n.a_reloj_video(pd.DataFrame([dict(ini=5,fin=6),dict(ini=12,fin=14)]),dict(audio=[0,10],hora=[0,15]),2); assert t.ini.tolist()==[7,19] and t.fin.tolist()==[8,21]
+def test_reloj_conserva_duracion():
+    # con cortes largos, una frase de 3 s tiene que seguir durando 3 s (antes el final se convertia dos veces)
+    t=n.a_reloj_video(pd.DataFrame([dict(ini=12,fin=15),dict(ini=95,fin=98)]),dict(audio=[0,10,20,100],hora=[0,40,130,290]),1); assert (t.fin-t.ini).tolist()==[3,3] and t.ini.tolist()==[43,206]
 def test_picos_solo_si_habla():
     s=pd.DataFrame(dict(quien="M",t=[1,100],tension=[99.,70.],cobertura=[0,.7])); assert n.picos(s).t.tolist()==[100]
+
+def test_reloj_quita_ruido_y_respeta_cortes():
+    # 40 fragmentos de 10 s, hora con ruido de +-4 s y un corte real de 90 s en el 20
+    A=np.arange(40)*10.; real=np.where(np.arange(40)>=20,90,0); H=A+real+np.tile([0,4,-4,1,-1],8); t=n.a_reloj_video(pd.DataFrame(dict(ini=A+1,fin=A+9)),dict(audio=A,hora=H),0); e=(t.ini-(A+1)-real).abs(); assert e.max()<=4 and e.mean()<1.5,(e.max(),e.mean())
