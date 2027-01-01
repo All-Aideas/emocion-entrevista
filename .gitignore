@@ -9,6 +9,15 @@ salida/
 *.wav
 *.pkl
 *.png
+# estado del QA, cambia en cada corrida
+qa/
 __pycache__/
 .pytest_cache/
-.env
+.env*
+.venv/
+*.pcm
+*.webm
+*.srt
+*.onnx
+prensa.json
+prensa.csv

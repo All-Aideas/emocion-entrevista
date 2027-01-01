@@ -1,5 +1,24 @@
 # Emoción entrevista
 
+## Modo prensa · Analizá tu propia fuente
+
+Abrí **prensa.bat** en Windows o ejecutá `python iniciar.py` con el entorno preparado.
+Elegí archivo, YouTube, pestaña o cámara. El navegador procesa la fuente junto con un servidor
+local. Elegí el idioma para mejorar la transcripción y el análisis de palabras.
+
+**Para instalar con una IA**, dale el enlace de esta rama y este pedido.
+
+> Instalá y abrí Emoción entrevista en esta computadora. Seguí la sección de instalación de
+> AGENTS.md o CLAUDE.md. Verificá primero el equipo y reutilizá lo que ya tengo. Probá el
+> enlace local. Decime qué funciones están listas, qué falta y cómo volver a abrirlo.
+
+[Guía para prensa, pruebas y límites](PRENSA.md) · [English quick start](PRENSA.md#english-quick-start)
+
+La vista protege la imagen completa. Para publicar, revisá siempre el audio, los subtítulos y las
+posibles identificaciones. La transcripción puede contener errores y nombres propios.
+
+## Ensayo original · Milei y Rosemblat
+
 Análisis con inteligencia artificial de la entrevista de Pedro Rosemblat a Javier Milei (Gelatina, 23 de diciembre de 2026). Muestra las 2 horas 20 minutos con el rastreo de los rostros encima y mide, segundo a segundo y para los dos, cuánto se apartan la voz y las palabras de lo habitual en cada uno.
 
 **[Ver la página](https://claude.ai/artifact/XDWChVTjZFfzvu1VQ791gc)**
@@ -171,6 +190,7 @@ Rastrea las 2 horas 20 minutos (unos 25 minutos en una computadora de dos núcle
 
 | Qué prueba | Comando |
 | --- | --- |
+| Todo el código, con datos chicos (necesita ffmpeg y Node) | `node scripts/qa.js` |
 | Cálculo, 23 pruebas (necesita ffmpeg) | `cd analisis && python -m pytest test_nucleo.py` |
 | Que el resultado sea el publicado | `python reproducir.py` |
 | La página: pantallas, rastreo en vivo, celular y asistente | `python web/qa_web.py` |
@@ -189,6 +209,7 @@ Las dos últimas usan Playwright y Chrome. Al principio de cada archivo está lo
 | `analisis/sensibilidad.py` | La prueba de pesos. |
 | `analisis/completo.py` | Rastreo de la entrevista entera. Usa `rastreo.py` y `armar_completo.py`. |
 | `analisis/datos_*.py`, `chequeo.py` | Generan los datos que muestra la página. |
+| `tests/`, `MATRIZ.md` | Una prueba por función y el resumen de riesgo. |
 | `docs/` | La página lista para abrir, con los modelos de MediaPipe. |
 | `web/plantilla.html` | La página para editar. Después, `python web/armar_web.py` rearma `docs/index.html`. |
 | `STATUS.md`, `MEMORY.md`, `BITACORA.md` | Estado, criterios e historia del proyecto. |

@@ -1,0 +1,139 @@
+# Modo prensa
+
+Para revisar conferencias, entrevistas, declaraciones deportivas, anuncios y transmisiones.
+El resultado ayuda a localizar una cita y escuchar qué cambió. La interpretación y la
+atribución son decisiones editoriales.
+
+## Usarlo
+
+1. Con el entorno ya preparado, abrí `prensa.bat` o ejecutá `python iniciar.py`.
+   Mantené abierta la terminal. El enlace de cada sesión se limita a 127.0.0.1.
+2. En **Mi equipo** revisá qué funciones están disponibles. Para subtítulos más rápidos,
+   elegí el idioma cuando lo conozcas. El glosario admite hasta 240 caracteres y puede
+   ayudar con nombres propios. Una sugerencia equivocada también puede sesgar el texto.
+3. En **Archivo** elegí un video o audio que el navegador pueda reproducir.
+   Para **YouTube**, pegá el enlace, tocá **Abrir**, volvé al panel y elegí
+   **Compartir pestaña y analizar**. Indicá la pestaña correcta y activá el audio.
+   Si la fuente ya está abierta, usá **Pestaña** directamente. **Cámara** pide permiso
+   para imagen y micrófono. El navegador controla la autorización y qué audio permite capturar.
+4. Empezá el análisis. Se mide cada segundo. Los subtítulos llegan por bloques de diez
+   segundos más el tiempo que tarda el modelo. Desactivá los subtítulos en equipos lentos.
+   Si grabás una vista protegida, elegí un segmento corto por el consumo de memoria.
+5. Al finalizar, buscá palabras y tocá un tiempo para revisar el archivo. Otro toque en
+   el mismo tiempo pausa la reproducción. Las transmisiones comparten el reloj de captura,
+   no el reloj original de la emisión. No se guarda una copia rebobinable del vivo.
+6. Descargá resultados antes de iniciar otra sesión o cerrar. Detené el servidor con Ctrl+C.
+
+## Qué recibe la redacción
+
+| Salida | Uso | Precaución |
+|---|---|---|
+| JSON | Frases, tiempos, términos, gestos disponibles, pistas visuales temporales, modelos y revisiones, versiones, faltantes y configuración | Puede incluir el glosario y nombres propios. Guardalo como material de trabajo. |
+| CSV | RMS en dBFS, F0 en Hz y cantidad de marcos periódicos por segundo | Cada fila corresponde a la mezcla de audio. |
+| SRT | Subtítulos con tiempos para revisar en un editor | Comprobá nombres, cifras y cortes contra la fuente. |
+| WebM opcional | Vista difuminada sin pista de audio ni subtítulos incrustados | Revisá cuadro por cuadro antes de difundir. No cambia la transmisión original. |
+
+## Instalar desde cero
+
+Una IA con acceso a la computadora puede seguir [AGENTS.md](AGENTS.md).
+Con Python 3.12 de 64 bits, desde la carpeta del proyecto en Windows PowerShell:
+
+```powershell
+python iniciar.py --check
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-prensa.txt
+.\.venv\Scripts\python.exe iniciar.py --preparar
+.\.venv\Scripts\python.exe iniciar.py --check
+.\.venv\Scripts\python.exe iniciar.py
+```
+
+En Linux o macOS, usá `python3` y `.venv/bin/python`. Si el chequeo del entorno existente
+ya da `listo`, se pueden omitir la creación y la instalación. No se necesita firmar
+un binario propio. El navegador recomendado es Chrome o Edge de escritorio actualizado.
+Los avisos de 4 procesadores lógicos, 8 GB de RAM, 2 GB disponibles y 3 GB de disco libre
+son orientativos para el perfil base. Un modelo más grande puede necesitar bastante más.
+
+**Descargas.** El chequeo no descarga nada. Con `--preparar` se busca primero una copia
+de Whisper multilingüe en la caché local de Hugging Face. Se prefiere small, luego base,
+medium y tiny. Si falta, se pide small. También se solicita el estimador de edad.
+La medición acústica y el detector de caras frontal funcionan sin esas descargas.
+El material no se envía a servicios de inferencia. YouTube y las instalaciones sí
+necesitan sus propias conexiones. En una carpeta sincronizada, como OneDrive, elegí
+con cuidado dónde guardar las descargas de resultados.
+
+**Extensiones.** Para sumar postura y gestos, instalá `requirements-rastreo.txt` en el
+entorno virtual. Para la polaridad neuronal, instalá `requirements-texto.txt` junto a
+`requirements-prensa.txt` y ejecutá `python iniciar.py --texto` con ese intérprete.
+Reiniciá el servidor para tomar las nuevas descargas. Los modelos conservan sus licencias.
+
+## Cómo interpretar y repetir la medición
+
+- Se promedian los canales y se remuestrea a 16 kHz. Cada bloque de hasta un segundo
+  se centra y se mide por RMS relativo a escala digital completa. El piso numérico
+  es −120 dBFS. Es una lectura de la grabación, no de la presión sonora física en la sala.
+- En ventanas de 50 ms con salto de 25 ms se estima la frecuencia fundamental por
+  autocorrelación normalizada en torno a 70–400 Hz. Se descartan ventanas por debajo de
+  −55 dBFS o sin un pico de al menos 0,65. Se informa la mediana con tres o más ventanas.
+  El ruido periódico y la música pueden producir detecciones. Voces fuera del intervalo pueden fallar.
+- Se compara la señal periódica con la mediana de los 30 segundos previos, exigiendo
+  al menos cinco observaciones. Se muestran hasta ocho subidas de 6 dB o más, o de
+  3 dB con al menos 30 % de aumento de F0. Se separan eventos por cuatro segundos.
+  Son umbrales exploratorios. Una voz alta por sí sola no prueba que alguien gritara.
+- [faster-whisper](https://github.com/SYSTRAN/faster-whisper) corre en CPU int8 con
+  VAD y un candidato por bloque. En automático, el idioma se detecta por bloque.
+  Se filtran términos por idioma y se cuentan palabras, pares contiguos, expresiones
+  de relleno y repeticiones textuales. Una expresión frecuente puede ser deliberada.
+  Los recuentos no equivalen a tiempo hablado por tema. Se omiten palabras que el ASR no transcribe.
+- Español, inglés, portugués, francés, alemán e italiano cuentan con perfiles propios.
+  Los demás idiomas reconocidos en automático usan conteos básicos sin polaridad.
+  El léxico básico tiene cobertura limitada. [XLM-T](https://huggingface.co/cardiffnlp/twitter-xlm-roberta-base-sentiment)
+  es opcional, fue ajustado en publicaciones de redes y requiere validación periodística.
+- Para evitar exponer caras, la vista se genera desde una miniatura de 16 × 9 píxeles
+  con desenfoque. Se superponen máscaras opacas. Se intenta muestrear dos cuadros por
+  segundo. La cascada frontal de scikit-image puede perder perfiles y caras pequeñas.
+  MediaPipe agrega postura y coeficientes de apertura de boca y sonrisa, sin atribuir
+  emoción. Los números se enlazan por cercanía. Pueden cambiar o intercambiarse en un corte.
+- [TinyLens](https://huggingface.co/tinylens/age-classifier-small) es opcional.
+  Se usa un recorte por detección y nueve grupos de edad aparente. Con confianza máxima
+  menor a 0,5 se marca incertidumbre. Con masa de al menos 0,15 en los grupos de
+  0 a 19 se marca posible minoría. Si la masa en 30 o más es menor que 0,85 también
+  se marca incertidumbre. Son criterios de revisión, sin calibración local. Todas las
+  caras permanecen ocultas. Una estimación no establece la edad de nadie.
+- La vista no oculta lo que revele el contexto, la voz o el texto. No distribuir
+  originales ni resultados privados. El registro técnico contiene nombres de operaciones.
+- Para replicar, conservá en privado la misma fuente, el tramo exacto, la rama y commit,
+  el JSON y las versiones de navegador e intérprete. Usá el mismo idioma y glosario.
+  En vivo, la compresión y el reloj pueden variar. En archivos, el modelo se pone al día
+  pausando la reproducción si se acumulan bloques. Un equipo lento puede perder bloques
+  en directo. Revisá `faltantes` y comprobá el arranque y el final de la grabación.
+
+## Pruebas de aceptación
+
+Instalá también `requirements.txt` para el QA histórico. En el entorno preparado:
+
+```text
+node scripts/qa.js
+python reproducir.py
+python scripts/probar_prensa.py
+```
+
+El tercer comando usa Playwright para Python y Chrome. Genera en `qa/` un WAV de
+180 Hz con una subida de unos 17 dB en el segundo 6. Comprueba la página de escritorio
+y el ancho móvil, pausa, descarga, señal, cámara de prueba y captura de pestaña.
+Con `--clip ruta.mp4` usa en cambio un video de control en inglés que contenga
+«water quality». Necesita Whisper y comprueba SRT y WebM, incluida la ausencia de
+audio si encuentra FFmpeg. No lo ejecutes con material privado.
+
+## English quick start
+
+Ask your local coding assistant to follow the installation steps in AGENTS.md.
+Run `python iniciar.py --check` and then `python iniciar.py` in the prepared environment.
+The interface is in Spanish. Select **Archivo** for a local recording, **Pestaña**
+for a browser tab with audio, or **Cámara** for a webcam and microphone. For YouTube,
+open the link and share the correct tab with audio enabled. Choose **English** under
+**Idioma del audio** and start with **Empezar análisis**. Click **Finalizar** to finish.
+
+Use the time links to review changes in pitch and volume against the original recording.
+Export JSON, CSV, SRT or a silent blurred WebM. The timeline describes the mixed signal.
+Verify quotes, speaker attribution and privacy before publishing. The prototype
+cannot establish a speaker's mental state, identity, age or truthfulness.

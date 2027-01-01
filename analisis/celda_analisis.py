@@ -1,5 +1,6 @@
 import importlib, nucleo, modelos; importlib.reload(nucleo); importlib.reload(modelos); from nucleo import *; from modelos import *
 W = "/content/audio.wav"
+@paso
 def correr(a, b):
     sf.write(W, x[int(a * 16000):int(b * 16000)], 16000); pal = transcribir(W); assert len(pal) > 50, "QA: casi no hay texto"
     t = carga_texto(tono_emocional(W, rasgos_voz(W, armar_trozos(pal))))

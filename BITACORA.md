@@ -1,9 +1,35 @@
 # BITÁCORA
-Qué se decidió y qué se corrigió. Todo es del 26/12/2026.
+Qué se decidió y qué se corrigió. Lo nuevo va arriba. Lo que no tiene fecha es del 26/12/2026.
+
+## 01/01/2027 · Modo prensa · ChatGPT
+
+- EMO-22. Se separaron el análisis de señal, la transcripción multilingüe con glosario
+  y la polaridad textual. Se pueden revisar tiempos, expresiones frecuentes, posibles
+  muletillas y repeticiones. Subtítulos SRT, métricas CSV e informe JSON reproducible.
+- EMO-23. Se conectaron archivo, cámara y captura de pestaña. YouTube se abre desde
+  un enlace validado y requiere compartir audio. Se protege toda la vista porque una
+  cara podría pasar inadvertida. Se agregaron avisos de edad y postura opcionales.
+  Se corrigió la pérdida de cámara durante la captura y el cierre con cuadros pendientes.
+- EMO-24. Diagnóstico sin descargas, arranque local, instrucciones para asistentes y
+  prueba de navegador repetible. Las versiones de GitHub y la carpeta diferían.
+  Se preservó el ensayo histórico, con las pruebas y flags de la copia local.
+- Se probó con señal conocida, voz sintética ES/EN y un clip de control. No hay evidencia
+  suficiente para inferir nerviosismo, edad legal o identidad. Queda ensayar con
+  periodistas y material autorizado, comprobar modelos opcionales y medir latencia
+  sostenida. El permiso de Gelatina sigue pendiente.
 
 ## 2027-01-01
 - **Claude:** se completó la base del proyecto (documentos y reglas). No se tocó código.
 - **ChatGPT:** revisó los documentos contra el código; Claude corrigió lo que marcó.
+
+## 27/12/2026 — Pruebas y flags en todo el código
+- Cada función tiene su archivo en `tests/`. Las 23 pruebas del cálculo siguen en `analisis/test_nucleo.py`, sin aflojar: los archivos nuevos las usan y suman casos.
+- Los guiones de `analisis/`, `web/` y `reproducir.py` usan el `paso` de `nucleo.py`. Para eso, lo que corría suelto pasó a funciones. **Ningún cálculo cambió:** los datos generados antes y después son idénticos.
+- `armar.py` ahora lee los archivos como UTF-8; en Windows rompía los acentos del notebook. Los archivos de datos también se guardan en UTF-8. El notebook se rearmó.
+- `scripts/qa.js` corre las pruebas de Python de a 4 a la vez: de 117 a 51 segundos. El control automático corta a los 120. Controla lo mismo que antes.
+- **Error corregido:** 3 pruebas fallaban desde PowerShell y en el control automático. `ffmpeg` está en la carpeta `bin` del usuario, que Git Bash mira sola y Windows no. Ahora `programa()`, en `nucleo.py`, busca en los dos lugares y avisa si falta.
+- `pytest.ini` apaga un complemento que no se usa: cada archivo arranca más rápido.
+- Qué sigue: probar el rastreo con el video real y las pruebas de Chrome (ver `STATUS.md`).
 
 ## Análisis
 - El primer índice usaba percentiles e inflaba el ruido de los tramos tranquilos. Se cambió por una escala en desvíos propios, con su prueba.

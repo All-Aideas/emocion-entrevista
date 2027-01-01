@@ -29,9 +29,10 @@ def alivio(s, lado=240, minimo=20):
         out.append(f)
     return out
 baja = lambda f: min(f["M"][0] - f["M"][1], f["R"][0] - f["R"][1]) if f["M"] and f["R"] else -99   # aflojan los dos
-if __name__ == "__main__":
+@paso
+def generar_alivio():
     A = alivio(S); D = dict(calma=[x for p in P2 for x in ventanas(p, "tension", True)], positivo=[x for p in P2 for x in ventanas(p, "pos", False)], alivio=sorted([f for f in A if baja(f) >= 5], key=baja, reverse=True))
-    if T.txt.str.len().sum(): json.dump(D, open("alivio.json", "w"), ensure_ascii=False, indent=1)
+    if T.txt.str.len().sum(): json.dump(D, open("alivio.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for k in ("calma", "positivo"): [print(k, x) for x in D[k]]
     print("ALIVIO", [(f["de"], f["a"], f["M"], f["R"]) for f in D["alivio"]])
     base = dict(nucleo.PESOS)
@@ -39,3 +40,4 @@ if __name__ == "__main__":
         nucleo.PESOS.clear(); nucleo.PESOS.update(w)
         with contextlib.redirect_stdout(io.StringIO()): r = sorted(alivio(serie_tension(T, list(P2), 0, 8455)), key=baja, reverse=True)
         print(n.ljust(20), [(f["a"], baja(f)) for f in r[:3]])
+if __name__ == "__main__": generar_alivio()

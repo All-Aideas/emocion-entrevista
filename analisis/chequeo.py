@@ -1,5 +1,6 @@
 """Chequeo de datos: afirmacion, que muestran las fuentes y link. Revisado el 26/12/2026."""
 import json
+from nucleo import paso
 CH="https://chequeado.com/ultimas-noticias/chequeo-a-milei-en-gelatina-que-es-verdadero-falso-o-enganoso-de-la-entrevista-con-rosemblat/"
 D=[
 ("Milei",359,"No coincide","El año pasado deportaron a 10.000 personas","Migraciones registró 772 expulsiones en 2025. Hubo 16.684 rechazos en frontera, que son otra cosa.","Chequeado",CH),
@@ -17,5 +18,7 @@ D=[
 ("Milei",6291,"Coincide","La canasta alimentaria bajó medio punto","Bajó 0,5% en noviembre. En los diez meses previos había subido 29,1%, más que la inflación general.","Chequeado",CH),
 ("Rosemblat",8144,"Coincide en parte","El municipio de Río financió el show de los Stones de 2006","Puso cerca del 16%. El resto lo pagaron dos empresas de telefonía.","Al Jazeera","https://www.aljazeera.com/news/2006/2/19/rolling-stones-rock-rio"),
 ]
-if __name__=="__main__":
-    out=[dict(q=q,t=t,e=e,a=a,d=d,f=f,u=u) for q,t,e,a,d,f,u in D]; json.dump(sorted(out,key=lambda x:x["t"]),open("chequeo.json","w"),ensure_ascii=False,indent=1); print("[OK]",len(out),"datos")
+@paso
+def guardar_chequeo():
+    out=[dict(q=q,t=t,e=e,a=a,d=d,f=f,u=u) for q,t,e,a,d,f,u in D]; json.dump(sorted(out,key=lambda x:x["t"]),open("chequeo.json","w",encoding="utf-8"),ensure_ascii=False,indent=1); print("[OK]",len(out),"datos")
+if __name__ == "__main__": guardar_chequeo()

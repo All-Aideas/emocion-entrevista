@@ -1,0 +1,158 @@
+{
+  "Armar la línea de audio": {
+    "archivo": "tests/test_linea_audio.py",
+    "pruebas": 4
+  },
+  "Chequeo de datos": {
+    "archivo": "tests/test_chequeo.py",
+    "pruebas": 2
+  },
+  "Comparar voces con Chequeado": {
+    "archivo": "tests/test_comparar_voces.py",
+    "pruebas": 2
+  },
+  "Cortar en trozos": {
+    "archivo": "tests/test_trozos.py",
+    "pruebas": 2
+  },
+  "Datos de la página": {
+    "archivo": "tests/test_datos_pagina.py",
+    "pruebas": 2
+  },
+  "Datos por segundo y por minuto": {
+    "archivo": "tests/test_hud.py",
+    "pruebas": 2
+  },
+  "Detectar rostros y advertir posible minoría": {
+    "archivo": "tests/test_prensa_caras.py",
+    "pruebas": 6
+  },
+  "Diagnóstico e instalación para prensa": {
+    "archivo": "tests/test_prensa_equipo.py",
+    "pruebas": 5
+  },
+  "Encontrar ffmpeg": {
+    "archivo": "tests/test_programas.py",
+    "pruebas": 3
+  },
+  "Encontrar picos": {
+    "archivo": "tests/test_picos.py",
+    "pruebas": 3
+  },
+  "Entrevista completa": {
+    "archivo": "tests/test_entrevista_completa.py",
+    "pruebas": 8
+  },
+  "Exportar el resultado": {
+    "archivo": "tests/test_exportar.py",
+    "pruebas": 2
+  },
+  "Extraer audio": {
+    "archivo": "tests/test_extraer_audio.py",
+    "pruebas": 2
+  },
+  "Flags de Python": {
+    "archivo": "tests/test_flags_python.py",
+    "pruebas": 2
+  },
+  "Índice de tensión": {
+    "archivo": "tests/test_tension.py",
+    "pruebas": 8
+  },
+  "Informe de prensa y captura": {
+    "archivo": "tests/prensa.test.js",
+    "pruebas": 6
+  },
+  "Informe por tema": {
+    "archivo": "tests/test_informe.py",
+    "pruebas": 4
+  },
+  "Medir preguntas": {
+    "archivo": "tests/test_preguntas.py",
+    "pruebas": 4
+  },
+  "Medir voz y texto con modelos": {
+    "archivo": "tests/test_modelos.py",
+    "pruebas": 4
+  },
+  "Momentos tranquilos y alivio": {
+    "archivo": "tests/test_alivio.py",
+    "pruebas": 5
+  },
+  "Notebook de Colab": {
+    "archivo": "tests/test_notebook.py",
+    "pruebas": 7
+  },
+  "Página web": {
+    "archivo": "tests/test_pagina.py",
+    "pruebas": 3
+  },
+  "Palabras, grupos y posibles muletillas": {
+    "archivo": "tests/test_prensa_texto.py",
+    "pruebas": 7
+  },
+  "Pasar al reloj del video": {
+    "archivo": "tests/test_reloj.py",
+    "pruebas": 4
+  },
+  "Poner nombre a las voces": {
+    "archivo": "tests/test_asignar_voces.py",
+    "pruebas": 2
+  },
+  "Postura y gesto sin identidad": {
+    "archivo": "tests/test_prensa_postura.py",
+    "pruebas": 3
+  },
+  "Preparación de las pruebas en Chrome": {
+    "archivo": "tests/test_pruebas_navegador.py",
+    "pruebas": 3
+  },
+  "Rastreo de caras y cuerpos": {
+    "archivo": "tests/test_rastreo.py",
+    "pruebas": 5
+  },
+  "Reconocer cada voz por ejemplos": {
+    "archivo": "tests/test_voces_por_ejemplo.py",
+    "pruebas": 2
+  },
+  "Registro local sin datos": {
+    "archivo": "tests/test_prensa_flags.py",
+    "pruebas": 2
+  },
+  "Reproducir el resultado": {
+    "archivo": "tests/test_reproducir.py",
+    "pruebas": 4
+  },
+  "Sensibilidad de los pesos": {
+    "archivo": "tests/test_sensibilidad.py",
+    "pruebas": 3
+  },
+  "Separar las frases de Chequeado": {
+    "archivo": "tests/test_frases_referencia.py",
+    "pruebas": 2
+  },
+  "Servidor local aislado": {
+    "archivo": "tests/test_prensa_servidor.py",
+    "pruebas": 3
+  },
+  "Sonrisas por tema": {
+    "archivo": "tests/test_sonrisas.py",
+    "pruebas": 3
+  },
+  "Transcribir por idioma con glosario y reloj": {
+    "archivo": "tests/test_prensa_idioma.py",
+    "pruebas": 9
+  },
+  "Unir turnos": {
+    "archivo": "tests/test_turnos.py",
+    "pruebas": 2
+  },
+  "Volumen real": {
+    "archivo": "tests/test_volumen.py",
+    "pruebas": 3
+  },
+  "Voz directa por segundo": {
+    "archivo": "tests/test_prensa_voz.py",
+    "pruebas": 10
+  }
+}

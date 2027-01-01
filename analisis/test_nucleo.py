@@ -1,16 +1,17 @@
 import json, subprocess, numpy as np, pandas as pd, pytest, nucleo as n
+from nucleo import paso
 
 def P(ini, fin, txt): return dict(ini=ini, fin=fin, txt=txt)
 @pytest.fixture(scope="module")
 def video(tmp_path_factory):
     v = str(tmp_path_factory.mktemp("v") / "v.mp4")
-    subprocess.run(["ffmpeg","-v","error","-y","-f","lavfi","-i","testsrc=s=640x360:d=6:r=25","-f","lavfi","-i","sine=d=6","-shortest",v],check=True); return v
+    subprocess.run([n.programa("ffmpeg"),"-v","error","-y","-f","lavfi","-i","testsrc=s=640x360:d=6:r=25","-f","lavfi","-i","sine=d=6","-shortest",v],check=True); return v
 
 def test_audio(video, tmp_path):
     import wave
     w = wave.open(n.extraer_audio(video, str(tmp_path/"a.wav"), 1, 3)); assert w.getframerate()==16000 and abs(w.getnframes()/16000-3)<.1
 def test_flag_muestra_donde_rompe(capsys):
-    @n.paso
+    @paso
     def falla(): raise ValueError("x")
     with pytest.raises(ValueError): falla()
     assert "[ROTO]   falla" in capsys.readouterr().out

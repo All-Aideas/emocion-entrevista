@@ -1,0 +1,52 @@
+"""Arranque del modo prensa. El chequeo usa solo la biblioteca estándar."""
+import argparse
+import json
+import sys
+import webbrowser
+from prensa.equipo import diagnostico, preparar
+from prensa.flags import paso, flag
+
+
+@paso
+def iniciar():
+    cli = argparse.ArgumentParser(description="Emoción entrevista · Modo prensa")
+    cli.add_argument("--check", action="store_true", help="Comprobar el equipo sin descargar nada")
+    cli.add_argument("--preparar", action="store_true", help="Preparar subtítulos y avisos de edad")
+    cli.add_argument("--texto", action="store_true", help="Descargar XLM-T opcional")
+    cli.add_argument("--sin-abrir", action="store_true")
+    cli.add_argument("--puerto",type=int,default=0)
+    args = cli.parse_args()
+    d = diagnostico()
+    if args.check:
+        print(json.dumps(d,indent=2,ensure_ascii=False))
+        return 0 if d["listo"] else 2
+    if not d["listo"]:
+        print("Revisá Python y los paquetes con --check.",", ".join(d["faltan"]+d["incompatibles"]))
+        print("En el entorno virtual ejecutá python -m pip install -r requirements-prensa.txt")
+        return 2
+    if args.preparar or args.texto:
+        errores = 0
+        for tipo in (["voz","edad"] if args.preparar else []) + (["texto"] if args.texto else []):
+            try:
+                preparar(tipo)
+                print("Listo",tipo)
+            except Exception as exc:
+                flag(exc,"preparar "+tipo)
+                print("No se pudo preparar",tipo,"· Revisá conexión, espacio y paquetes.")
+                errores += 1
+        return int(bool(errores))
+    from prensa.servidor import servidor
+    with servidor(args.puerto) as s:
+        url=f"http://127.0.0.1:{s.server_port}/"
+        print(f"Abrí {url}   ·   Ctrl+C para salir",flush=True)
+        if not args.sin_abrir:
+            webbrowser.open(url)
+        try:
+            s.serve_forever()
+        except KeyboardInterrupt:
+            print("Servidor detenido.")
+    return 0
+
+
+if __name__=="__main__":
+    sys.exit(iniciar())

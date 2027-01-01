@@ -4,17 +4,19 @@ Deja el resultado en docs/completo/. Los archivos intermedios quedan en salida/,
 Necesita ffmpeg y `pip install -r requirements-rastreo.txt`. El video no se incluye en el repo."""
 import pathlib, pickle, re, subprocess, sys, time
 import numpy as np
+from nucleo import paso, programa
 from rastreo import W, H, analizar, modelos
 RAIZ = pathlib.Path(__file__).resolve().parent.parent; SAL = RAIZ / "salida"; DUR = 8454.7
 
 def cuadros(video, ini, dur):
     """Uno de cada 5 cuadros: 6 por segundo en un video de 30."""
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-threads", "1", "-ss", str(ini), "-i", video, "-t", str(dur), "-an", "-vf", f"select='not(mod(n,5))',scale={W}:{H}",
+    p = subprocess.Popen([programa("ffmpeg"), "-v", "error", "-threads", "1", "-ss", str(ini), "-i", video, "-t", str(dur), "-an", "-vf", f"select='not(mod(n,5))',scale={W}:{H}",
                           "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     k = 0
     while len(b := p.stdout.read(W * H * 3)) == W * H * 3:
         yield ini + k / 6, np.frombuffer(b, "uint8").reshape(H, W, 3); k += 1
 
+@paso
 def rastrear(video, resto, de):
     """Tramos de 5 minutos; cada proceso hace uno de cada `de`."""
     det, pose = modelos()
@@ -28,14 +30,15 @@ def rastrear(video, resto, de):
                                            cara=x["cara"] and dict(p=np.float32(x["cara"]["p"]), m=x["cara"]["m"])) for x in res]))
         pickle.dump(out, open(f, "wb")); print(f"[OK] rastreo desde el minuto {a//60}: {len(out)} cuadros, {time.time()-t0:.0f} s", flush=True)
 
+@paso
 def medir(video):
     """Donde se puede cortar el video (cuadros clave), donde cambia la camara y el volumen."""
-    print("[INICIO] cortes y volumen", flush=True); lee = lambda c: subprocess.run(c, check=True, capture_output=True, text=True)
-    k = lee(["ffprobe", "-v", "error", "-select_streams", "v", "-skip_frame", "nokey", "-show_entries", "frame=pts_time", "-of", "csv=p=0", video]).stdout
+    lee = lambda c: subprocess.run(c, check=True, capture_output=True, text=True)
+    k = lee([programa("ffprobe"), "-v", "error", "-select_streams", "v", "-skip_frame", "nokey", "-show_entries", "frame=pts_time", "-of", "csv=p=0", video]).stdout
     (SAL / "keys.txt").write_text(k.replace(",", ""))
-    c = lee(["ffmpeg", "-i", video, "-an", "-vf", "scale=160:90,select='gt(scene,0.25)',showinfo", "-f", "null", "-"]).stderr
+    c = lee([programa("ffmpeg"), "-i", video, "-an", "-vf", "scale=160:90,select='gt(scene,0.25)',showinfo", "-f", "null", "-"]).stderr
     (SAL / "cortes.txt").write_text("\n".join(re.findall(r"pts_time:([0-9.]+)", c)))
-    lee(["ffmpeg", "-v", "error", "-y", "-i", video, "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", str(SAL / "a.raw")]); print("[OK] cortes y volumen", flush=True)
+    lee([programa("ffmpeg"), "-v", "error", "-y", "-i", video, "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", str(SAL / "a.raw")])
 
 if __name__ == "__main__":
     if len(sys.argv) < 2: sys.exit(__doc__)

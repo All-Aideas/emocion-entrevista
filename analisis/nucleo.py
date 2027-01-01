@@ -1,5 +1,5 @@
 """Nucleo de calculo: sin GPU ni modelos, se prueba solo."""
-import functools, json, subprocess, time
+import functools, json, pathlib, shutil, subprocess, time
 import numpy as np, pandas as pd
 
 def paso(f):
@@ -13,9 +13,15 @@ def paso(f):
         print(f"[OK]     {f.__name__} ({time.time()-t:.1f}s)", flush=True); return r
     return g
 
+def programa(nombre):
+    """Donde esta ffmpeg o ffprobe: en el PATH o en la carpeta bin del usuario (PowerShell no la mira sola)."""
+    r = shutil.which(nombre) or shutil.which(nombre, path=str(pathlib.Path.home() / "bin"))
+    if not r: raise FileNotFoundError(f"Falta {nombre}: instalalo o copialo en {pathlib.Path.home() / 'bin'}")
+    return r
+
 @paso
 def extraer_audio(video, wav, inicio=0, dur=None):
-    c = ["ffmpeg", "-v", "error", "-y", "-ss", str(inicio), "-i", video]
+    c = [programa("ffmpeg"), "-v", "error", "-y", "-ss", str(inicio), "-i", video]
     if dur: c += ["-t", str(dur)]
     subprocess.run(c + ["-vn", "-ac", "1", "-ar", "16000", wav], check=True); return wav
 

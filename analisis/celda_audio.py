@@ -15,7 +15,7 @@ def traer_audio():
     for i, s in enumerate(S):
         a, b = tramo(s["audio"]); f = f"/content/a/{i}.mp3"
         if not os.path.exists(f): os.makedirs("/content/a", exist_ok=True); open(f, "wb").write(bajar(s["audio"])); time.sleep(.1)
-        p = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True)
+        p = subprocess.run([programa("ffmpeg"), "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True)
         fr.append((a, b, np.frombuffer(p.stdout, "float32"))); meta.append(dict(ini=a, fin=b, text=s["text"], speaker=s["speaker"], hora=s["created_on"]))
         if i % 100 == 0: print(f"  fragmento {i}/{len(S)}", flush=True)
     return fr, meta

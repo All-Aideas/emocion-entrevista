@@ -2,8 +2,12 @@ import json, numpy as np, pandas as pd
 from nucleo import *
 import os
 # resultado.json: salida del notebook, con la transcripcion (no se publica). medidas.json: los mismos numeros, sin el texto.
-j=json.load(open('resultado.json' if os.path.exists('resultado.json') and not os.environ.get('SIN_TEXTO') else 'medidas.json'));
-if 'txt' not in j['trozos'][0]: [x.update(txt=('· '*x['n']).strip()) for x in j['trozos']]
+@paso
+def cargar():
+    j=json.load(open('resultado.json' if os.path.exists('resultado.json') and not os.environ.get('SIN_TEXTO') else 'medidas.json',encoding='utf-8'))
+    if 'txt' not in j['trozos'][0]: [x.update(txt=('· '*x['n']).strip()) for x in j['trozos']]
+    return j
+j=cargar()
 R=pd.DataFrame(j['reloj']); 
 # alineacion.json: [segundo del audio de Chequeado, atraso respecto del video], medido contra el sonido original de la entrevista
 AL=json.load(open('alineacion.json')); T=a_reloj_video(pd.DataFrame(j['trozos']),dict(audio=[a for a,_ in AL],hora=[a+d for a,d in AL]),0,suavizar=False)
@@ -11,7 +15,8 @@ CAP=[("Apertura",0),("Jubilados",58),("Economía y guerra",1224),("Amas de casa"
 cap=lambda t:[c for c,x in CAP if t>=x][-1]
 S=serie_tension(T,["Milei","Rosemblat"],0,8455)
 S["cap"]=S.t.map(cap); hab=S[S.cobertura>0]
-if __name__=="__main__":
+@paso
+def mostrar_informe():
     f=lambda t:f"{int(t)//3600}:{int(t)%3600//60:02d}:{int(t)%60:02d}"
     d=(R.hora-R.audio).diff(); print("saltos mayores:",[(f(R.hora[i]+11.7),round(d[i],1)) for i in d.nlargest(6).index],"| segundos sin audio:",round((R.hora-R.audio).iloc[-1]))
     print(hab.pivot_table(index="cap",columns="quien",values="tension",aggfunc=["mean","size"]).loc[[c for c,_ in CAP if c in set(hab.cap)]].round(1).to_string())
@@ -23,3 +28,4 @@ if __name__=="__main__":
     Q=medir_preguntas(unir_turnos(T),S); Q.to_json('preguntas.json',orient='records',force_ascii=False); print(len(Q),Q.pregunto.value_counts().to_dict())
     for q,g in Q.groupby("pregunto"):
         for r in g.head(9).itertuples(): print(f"[{q}] {f(r.t)} durante {r.durante} antes {r.antes} habla {r.habla} {cap(r.t)} | {r.pregunta[-190:]} => {r.respuesta[:130]}")
+if __name__ == "__main__": mostrar_informe()

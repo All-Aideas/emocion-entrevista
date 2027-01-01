@@ -5,14 +5,16 @@ El video no se incluye en el repo. No hay reconocimiento facial: en el plano gen
 import base64, json, os, pathlib, subprocess, sys, time
 import cv2, numpy as np, mediapipe as mp
 from mediapipe.tasks.python import vision, BaseOptions
+from nucleo import paso, programa
 DOCS = pathlib.Path(__file__).parent.parent / "docs"; W, H, ENT = 640, 360, 4095
+@paso
 def modelos():
     b = lambda f: BaseOptions(model_asset_path=str(DOCS / f))
     det = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(base_options=b("face_landmarker.task"), num_faces=1, min_face_detection_confidence=.4, output_face_blendshapes=True))
     pose = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(base_options=b("pose_landmarker_lite.task"), num_poses=2, min_pose_detection_confidence=.4)); return det, pose
 im = lambda a: mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(a))
 def cuadros(video, ini, dur, fps):
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(ini), "-i", video] + (["-t", str(dur)] if dur else []) + ["-vf", f"fps={fps},scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    p = subprocess.Popen([programa("ffmpeg"), "-v", "error", "-ss", str(ini), "-i", video] + (["-t", str(dur)] if dur else []) + ["-vf", f"fps={fps},scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     k = 0
     while len(b := p.stdout.read(W * H * 3)) == W * H * 3: yield ini + k / fps, np.frombuffer(b, "uint8").reshape(H, W, 3); k += 1
 def zona(det, a, cx, cy, l):
@@ -55,20 +57,26 @@ def fila(res):
             x, y = r["c"] / [W, H]; lx, ly = r["l"] / W, r["l"] / H; h.append(dict(q=r["q"], p=emp(r["p"][:11]), b=[round(ENT * k) for k in (x - lx / 2, x + lx / 2, y - ly * .62, y + ly * .55)]))
         u.append(dict(p=emp(r["p"]), v="".join("1" if k > .5 else "0" for k in r["v"])))
     return dict(c=c, h=h, u=u)
+@paso
+def rastrear_momentos(video, sal, lista):
+    det, pose = modelos()
+    (sal / "clips").mkdir(exist_ok=True); tr = []
+    for i, (t, n, a, d) in enumerate(json.load(open(lista))):
+        fr, t0 = [], time.time()
+        for k, (s, im_) in enumerate(cuadros(video, a, d, 12)): r, _ = analizar(det, pose, im_); fr.append(dict(d=round(k * 1000 / 12), t=round(s, 2), **fila(r)))
+        subprocess.run([programa("ffmpeg"), "-v", "error", "-y", "-ss", str(a), "-i", video, "-t", str(d), "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(sal / "clips" / f"{i:02d}.mp4")], check=True)
+        tr.append(dict(n=n, t=t, v=f"clips/{i:02d}.mp4", a=a, fr=fr)); q = [c["q"] for f in fr for c in f["c"]]; print(f"[OK] {i:02d} {n} {len(fr)} cuadros, caras M {q.count('M')} R {q.count('R')} ? {q.count('')}, cabezas {sum(len(f['h']) for f in fr)}, {time.time()-t0:.0f} s", flush=True)
+    json.dump(dict(v=2, tramos=tr), open(sal / "rastreo.json", "w"), separators=(",", ":"))
+@paso
+def rastrear_todo(video, sal, ini=0, dur=None):
+    det, pose = modelos()
+    G, t0 = [], time.time()
+    for k, (s, a) in enumerate(cuadros(video, ini, dur, 2)):
+        res, dos = analizar(det, pose, a)
+        for r in res: G.append([round(s, 1), r["q"], int(dos), round(100 * (np.ptp(r["cara"]["p"][:, 0]))) if r["cara"] else 0] + ([round(100 * r["cara"]["m"][n]) for n in CM + ["ojo"]] if r["cara"] else []))
+        if k % 1200 == 0: print(f"[OK] {s/60:.0f} min, {time.time()-t0:.0f} s", flush=True)
+    json.dump(G, open(sal / f"gestos_{int(ini)}.json", "w"), separators=(",", ":"))
 if __name__ == "__main__":
-    que, video, sal = sys.argv[1:4]; sal = pathlib.Path(sal); sal.mkdir(parents=True, exist_ok=True); det, pose = modelos()
-    if que == "momentos":
-        (sal / "clips").mkdir(exist_ok=True); tr = []
-        for i, (t, n, a, d) in enumerate(json.load(open(sys.argv[4]))):
-            fr, t0 = [], time.time()
-            for k, (s, im_) in enumerate(cuadros(video, a, d, 12)): r, _ = analizar(det, pose, im_); fr.append(dict(d=round(k * 1000 / 12), t=round(s, 2), **fila(r)))
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-i", video, "-t", str(d), "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(sal / "clips" / f"{i:02d}.mp4")], check=True)
-            tr.append(dict(n=n, t=t, v=f"clips/{i:02d}.mp4", a=a, fr=fr)); q = [c["q"] for f in fr for c in f["c"]]; print(f"[OK] {i:02d} {n} {len(fr)} cuadros, caras M {q.count('M')} R {q.count('R')} ? {q.count('')}, cabezas {sum(len(f['h']) for f in fr)}, {time.time()-t0:.0f} s", flush=True)
-        json.dump(dict(v=2, tramos=tr), open(sal / "rastreo.json", "w"), separators=(",", ":"))
-    else:
-        G, t0, ini = [], time.time(), float(sys.argv[4]) if len(sys.argv) > 4 else 0; dur = float(sys.argv[5]) if len(sys.argv) > 5 else None
-        for k, (s, a) in enumerate(cuadros(video, ini, dur, 2)):
-            res, dos = analizar(det, pose, a)
-            for r in res: G.append([round(s, 1), r["q"], int(dos), round(100 * (np.ptp(r["cara"]["p"][:, 0]))) if r["cara"] else 0] + ([round(100 * r["cara"]["m"][n]) for n in CM + ["ojo"]] if r["cara"] else []))
-            if k % 1200 == 0: print(f"[OK] {s/60:.0f} min, {time.time()-t0:.0f} s", flush=True)
-        json.dump(G, open(sal / f"gestos_{int(ini)}.json", "w"), separators=(",", ":"))
+    que, video, sal = sys.argv[1:4]; sal = pathlib.Path(sal); sal.mkdir(parents=True, exist_ok=True)
+    if que == "momentos": rastrear_momentos(video, sal, sys.argv[4])
+    else: rastrear_todo(video, sal, *map(float, sys.argv[4:6]))

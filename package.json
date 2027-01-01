@@ -1,0 +1,10 @@
+{
+  "name": "emocion-entrevista",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Emocion Entrevista",
+  "scripts": {
+    "qa": "node scripts/qa.js",
+    "test": "node scripts/qa.js"
+  }
+}

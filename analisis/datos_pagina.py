@@ -9,7 +9,8 @@ with contextlib.redirect_stdout(io.StringIO()):
     for k in base: rk["sin "+k]=medias({a:b for a,b in base.items() if a!=k})
     rk["solo voz"]=medias({k:v for k,v in base.items() if k!="texto_neg"}); rk["iguales"]=medias({k:1 for k in base})
     nucleo.PESOS.clear(); nucleo.PESOS.update(base)
-if __name__=="__main__":
+@paso
+def generar_pagina():
     for p in ("Milei","Rosemblat"):
         print(p); [print("  ",n.ljust(20),[f"{c} {v:.0f}" for c,v in r[p].nlargest(4).items()],"| Libra puesto",int(r[p].rank(ascending=False)["Caso $Libra"])) for n,r in rk.items()]
     f=lambda t:f"{int(t)//3600}:{int(t)%3600//60:02d}:{int(t)%60:02d}"
@@ -24,5 +25,6 @@ if __name__=="__main__":
     D=dict(cap=[[c,x] for c,x in CAP],serie=B,picos=[dict(q=r.quien,t=int(r.t),v=round(r.tension),cap=cap(r.t),f=frase(r.quien,r.t)) for r in P.itertuples()],
       preg=[dict(p=r.pregunto,r=r.respondio,t=int(r.t),v=round(r.durante),a=None if pd.isna(r.antes) else round(r.antes),cap=cap(r.t),f=corto("…"+r.pregunta[-110:].split(" ",1)[-1] if len(r.pregunta)>110 else r.pregunta,112)) for r in Q.itertuples()],
       medias={c:{q:(None if (c not in tabla.index or not tabla["size"][q].get(c,0)>=30) else tabla["mean"][q][c]) for q in ("Milei","Rosemblat")} for c,_ in CAP})
-    json.dump(D,open('datos.json','w'),ensure_ascii=False,separators=(",",":")); print(len(json.dumps(D)))
+    json.dump(D,open('datos.json','w',encoding='utf-8'),ensure_ascii=False,separators=(",",":")); print(len(json.dumps(D)))
     for x in D["picos"]: print(x["q"],f(x["t"]),x["v"],x["cap"],"|",x["f"])
+if __name__ == "__main__": generar_pagina()
