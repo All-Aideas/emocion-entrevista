@@ -9,4 +9,4 @@
 7. Publicar en producción necesita el OK de César.
 
 ## De este proyecto
-- Pruebas: `web/qa_web.py` y `web/qa_completo.py` (necesitan Playwright y Chrome). Reproducir el análisis: `python reproducir.py`.
+- Pruebas: `python -m pytest -q test_nucleo.py` dentro de `analisis/` (necesita ffmpeg). Además, `web/qa_web.py` y `web/qa_completo.py` (necesitan Playwright y Chrome). Reproducir el análisis: `python reproducir.py`.

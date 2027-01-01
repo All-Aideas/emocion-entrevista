@@ -1,6 +1,10 @@
 # BITÁCORA
 Qué se decidió y qué se corrigió. Todo es del 26/12/2026.
 
+## 2027-01-01
+- **Claude:** se completó la base del proyecto (documentos y reglas). No se tocó código.
+- **ChatGPT:** revisó los documentos contra el código; Claude corrigió lo que marcó.
+
 ## Análisis
 - El primer índice usaba percentiles e inflaba el ruido de los tramos tranquilos. Se cambió por una escala en desvíos propios, con su prueba.
 - Los picos caían en silencios por el suavizado. Ahora solo cuentan cuando la persona habla.
