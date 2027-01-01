@@ -61,6 +61,12 @@ def local(tipo):
 
 
 @paso
+def hilos():
+    """Con 4 hilos fijos, el modelo medium tarda más que el audio y el vivo se atrasa."""
+    return min(8,max(4,(os.cpu_count() or 1)//2))
+
+
+@paso
 def diagnostico():
     versiones = {k:version(k) for k in (*MODULOS,"transformers","torch","sentencepiece","mediapipe")}
     faltan = [k for k in MODULOS if not versiones[k]]
@@ -80,16 +86,20 @@ def diagnostico():
     cpu = os.cpu_count() or 1
     total, libre = ram()
     disco = round(shutil.disk_usage(Path.home()).free/2**30,1)
-    avisos = []
+    avisos, codigos = [], []
+    def avisar(codigo, texto, dato=""):
+        # El código permite que la pantalla lo muestre en el idioma elegido.
+        avisos.append(texto)
+        codigos.append([codigo,dato])
     compatible = (3,10)<=sys.version_info[:2]<=(3,13) and sys.maxsize>2**32
     if not compatible:
-        avisos.append("Usá Python de 64 bits entre 3.10 y 3.13. Se recomienda 3.12.")
+        avisar("python","Usá Python de 64 bits entre 3.10 y 3.13. Se recomienda 3.12.")
     if incompatibles:
-        avisos.append("Revisá las versiones de "+", ".join(incompatibles)+".")
+        avisar("versiones","Revisá las versiones de "+", ".join(incompatibles)+".",", ".join(incompatibles))
     if cpu<4 or (total and total<8) or (libre is not None and libre<2):
-        avisos.append("Pocos recursos disponibles. Cerrá otras aplicaciones o usá solo voz acústica.")
+        avisar("recursos","Pocos recursos disponibles. Cerrá otras aplicaciones o usá solo voz acústica.")
     if disco<3:
-        avisos.append("Liberá espacio antes de descargar modelos. Se recomiendan 3 GB libres.")
+        avisar("disco","Liberá espacio antes de descargar modelos. Se recomiendan 3 GB libres.")
     modelos = {}
     for tipo in MODELOS:
         p = local(tipo)
@@ -99,19 +109,23 @@ def diagnostico():
             p=None
         modelos[tipo] = {"modelo":p.parents[1].name[8:].replace("--","/"),"revision":p.name} if p else None
     if not modelos["voz"]:
-        avisos.append("Falta el modelo de subtítulos. Ejecutá python iniciar.py --preparar.")
+        avisar("sinvoz","Falta el modelo de subtítulos. Ejecutá python iniciar.py --preparar.")
+    elif modelos["voz"]["modelo"].endswith("medium"):
+        avisar("pesado","El modelo medium es preciso y lento. Para vivos sumá el liviano con python iniciar.py --rapido. Descarga unos 490 MB.")
     if not modelos["edad"]:
-        avisos.append("Edad sin estimar. La vista sigue protegida.")
+        avisar("sinedad","Edad sin estimar. La vista sigue protegida.")
     return dict(python=sys.version.split()[0],versiones=versiones,cpu=cpu,ram_gb=total,libre_gb=libre,
                 disco_gb=disco,ffmpeg=bool(shutil.which("ffmpeg") or shutil.which("ffmpeg",path=str(Path.home()/"bin"))),
                 ffprobe=bool(shutil.which("ffprobe")),faltan=faltan,incompatibles=incompatibles,
                 listo=compatible and not faltan and not incompatibles,
-                avisos=avisos,**modelos)
+                avisos=avisos,codigos=codigos,**modelos)
 
 
 @paso
-def preparar(tipo):
-    if local(tipo):
+def preparar(tipo, rapido=False):
+    actual = local(tipo)
+    liviano = MODELOS["voz"][0].split("/")[-1]
+    if actual and not (rapido and liviano not in str(actual)):
         return
     from huggingface_hub import snapshot_download
     if tipo=="texto":
@@ -120,5 +134,5 @@ def preparar(tipo):
                 "texto":["*.json","sentencepiece.bpe.model","model.safetensors","pytorch_model.bin"]}
     snapshot_download(repo_id=MODELOS[tipo][0], cache_dir=CACHE, allow_patterns=opciones[tipo],
                       token=False, max_workers=2)
-    if not local(tipo):
+    if not local(tipo) or (rapido and liviano not in str(local(tipo))):
         raise RuntimeError("Descarga incompleta")

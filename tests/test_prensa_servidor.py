@@ -52,3 +52,10 @@ def test_cliente_corta_conexion(monkeypatch):
     api.Peticion.handle(SimpleNamespace(raw_requestline=b"",requestline="",close_connection=True,
                                        handle_one_request=cortar))
     assert registros==[(ConnectionAbortedError,"cliente desconectado")]
+
+def test_fallo_localizable_y_sin_datos(pedir):
+    code,b=pedir("/voz",np.array([2.],dtype="<f4").tobytes())
+    assert code==400
+    d=json.loads(b)["diagnostico"]
+    assert d["funcion"]=="medir" and "PCM" in d["motivo"]
+    assert d["donde"].startswith("prensa/voz.py:") and "Users" not in str(d)

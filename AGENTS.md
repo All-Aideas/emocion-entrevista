@@ -23,6 +23,7 @@ modificar el código, vincular Notion, editar datos ni publicar nada.
 5. Volvé a comprobar. Para subtítulos y aviso de edad usá `python iniciar.py --preparar`
    si faltan y hay conexión. Reutiliza los modelos locales. Si falla una descarga,
    informá la función faltante y probá el resto. El modo acústico funciona sin pesos.
+   Para vivos, si `--check` avisa que el modelo es pesado, ofrecé `python iniciar.py --rapido`, unos 490 MB.
    La polaridad neuronal es opcional y pesada. Solo si se solicita, usá el entorno virtual,
    `python -m pip install -r requirements-prensa.txt -r requirements-texto.txt` y
    `python iniciar.py --texto`. No pegues claves ni uses servicios remotos para analizar material.

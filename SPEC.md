@@ -1,5 +1,28 @@
 # Emoción entrevista · Modo prensa
 
+### Idiomas, ritmo y vivos · 01/01/2027 · Revisión de Claude
+
+- Una negación contraída («isn't», «n'est pas», «keine») invierte la polaridad. Un saludo no opina.
+  Los artículos pegados y las palabras funcionales no aparecen como temas. Sin espacios, no se cuenta.
+- Ritmo en palabras por minuto, comparado solo dentro del mismo idioma y con muestra suficiente.
+- El audio se corta en una pausa cerca de los 12 segundos, sin perder ni repetir muestras.
+- Pantalla en español, inglés y portugués, con las mismas claves. Sigue al navegador y recuerda la elección.
+- Con un modelo lento, avisar antes de un vivo y ofrecer el liviano. Nada se descarga sin pedirlo.
+- Si los grupos de 0 a 19 años suman la mitad, avisar posible menor aunque ningún grupo domine.
+
+### Revisión transversal · 01/01/2027 · EMO-24, KIT-1 y KIT-10
+
+- Ante un fallo de voz, texto o video, la respuesta y el recorrido muestran la
+  función de origen, el archivo del proyecto, la línea, la clase del error y una
+  causa segura. Nunca deben exponer valores, rutas absolutas ni la entrada original.
+- El QA debe fallar ante código sin responsable de prueba, pruebas eliminadas, metadatos
+  incompletos o una función registrada por duplicado. La matriz conserva el resultado real.
+- Sincronizar una revisión en un clon limpio, solo con repositorio, rama de origen,
+  base y revisión exactos. Diagnóstico por defecto. Ante trabajo local, divergencia,
+  ramas ocupadas o cambios remotos, frenar sin pisar ni publicar nada.
+- Probar los controles en Chrome a 1440, 768 y 390 px, con ancho, solapamiento, tamaño
+  de letra y contraste verificados. Incluir la prueba de pantalla en el QA habitual.
+
 1 de enero de 2027 · Prototipo local para periodistas y redacciones.
 
 Una persona sin conocimientos de programación puede revisar una declaración, conferencia

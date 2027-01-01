@@ -7,17 +7,17 @@ from threading import Lock
 from urllib.parse import unquote
 import numpy as np
 
-from .equipo import diagnostico, local
+from .equipo import diagnostico, hilos, local
 from .caras import detectar
 from .postura import modelos
 from .idioma import transcribir
 from .voz import medir, SR
-from .flags import flag, paso
+from .flags import diagnosticar, flag, paso
 
 BASE = Path(__file__).resolve().parent
 WEB = BASE/"publico"
 RUTAS = {"/"+n:(WEB/n, "text/css" if n.endswith(".css") else "text/javascript")
-         for n in ("estudio.js","audio.js","informe.js","prensa.css")}
+         for n in ("estudio.js","textos.js","audio.js","informe.js","prensa.css")}
 RUTAS["/"] = (WEB/"index.html","text/html")
 RUTAS["/flags.js"] = (BASE.parent/"src"/"flags.js","text/javascript")
 LIMITES = {"/voz":4*SR, "/caras":400000, "/texto":4*15*SR}
@@ -32,7 +32,7 @@ def cargar(tipo):
         return None
     if tipo=="voz":
         from faster_whisper import WhisperModel
-        return WhisperModel(str(p), device="cpu", compute_type="int8", cpu_threads=4, local_files_only=True)
+        return WhisperModel(str(p), device="cpu", compute_type="int8", cpu_threads=hilos(), local_files_only=True)
     if tipo=="edad":
         import onnxruntime as ort
         return ort.InferenceSession(str(p/"onnx/model.onnx"),providers=["CPUExecutionProvider"])
@@ -124,10 +124,10 @@ class Peticion(BaseHTTPRequestHandler):
             resultado=procesar(self.path,datos,self.headers)
         except (ValueError,OSError) as exc:
             flag(exc,"entrada")
-            return self.responder(400,{"error":"Revisá la fuente y las opciones."})
+            return self.responder(400,{"error":"Revisá la fuente y las opciones.","diagnostico":diagnosticar(exc)})
         except Exception as exc:
             flag(exc,"modelo")
-            return self.responder(503,{"error":"Revisá el modelo local y la memoria disponible."})
+            return self.responder(503,{"error":"Revisá el modelo local y la memoria disponible.","diagnostico":diagnosticar(exc)})
         self.responder(200,resultado)
 
 

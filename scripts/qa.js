@@ -160,7 +160,12 @@ function revisarCodigo(funciones) {
     && !(/\.html$/i.test(f) && !/<script(?![^>]*\bsrc=)(?![^>]*json)[^>]*>\s*\S/i.test(read(path.join(root, f)))));
   return {
     sinQa: code.filter(f => !cubre.some(c => c === f || (c.endsWith('/') && f.startsWith(c)))),
-    sinFlags: code.filter(f => !/\bpaso\s*\(|@paso\b|@Paso\b|\bflag\s*\(/i.test(read(path.join(root, f)))),
+    sinFlags: code.filter(f => {
+      const fuente = read(path.join(root, f));
+      const codigo = f.endsWith('.py') ? fuente.replace(/^[ \t]*#.*$/gm,'')
+        : fuente.replace(/^[ \t]*\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,'');
+      return !/\bpaso\s*\(|@paso\b|\bflag\s*\(/i.test(codigo);
+    }),
   };
 }
 
@@ -215,22 +220,43 @@ async function run() {
   if (!cfg.cmd && !ran) failures.push({ name: 'no hay tests', error: 'Creá al menos una prueba en tests/', where: 'tests/' });
 
   // Funcionalidad perdida: estaba registrada y ya no tiene pruebas, o tiene menos.
-  const lock = json(LOCK, {});
+  const lock = fs.existsSync(LOCK) ? json(LOCK, null) : {};
+  if (!lock || typeof lock !== 'object' || Array.isArray(lock) ||
+      Object.values(lock).some(l => !l || !l.archivo || !(l.pruebas === null || Number.isInteger(l.pruebas)))) {
+    failures.push({ name: 'Registro dañado', error: 'Recuperá tests/funciones.json antes de continuar', where: 'tests/funciones.json' });
+    return { ok:false, tests, pass, ms:Date.now()-started, failures, funciones, ...revisarCodigo(funciones) };
+  }
+  for (const f of funciones) {
+    const defectos = [];
+    if (funciones.some(g => g !== f && g.funcion === f.funcion)) defectos.push('nombre duplicado');
+    if (!f.criterio.trim()) defectos.push('falta @criterio');
+    if (f.riesgo === 'sin definir') defectos.push('falta @riesgo válido');
+    if (!f.archivos.length) defectos.push('falta @archivos');
+    for (const a of f.archivos) {
+      if (path.isAbsolute(a) || a.split('/').includes('..') || !fs.existsSync(path.join(root,a))) defectos.push('referencia inválida en @archivos ' + a);
+    }
+    if (defectos.length) {
+      f.ok = false;
+      failures.push({ name:f.funcion, error:defectos.join(', '), where:f.archivo });
+    }
+  }
   const q = process.argv.indexOf('--quitar');
   if (q > -1) { if (!lock[process.argv[q + 1]]) failures.push({ name: '--quitar', error: `no existe la función "${process.argv[q + 1]}"`, where: 'tests/funciones.json' }); delete lock[process.argv[q + 1]]; }
   const perdidas = [];
   for (const [name, l] of Object.entries(lock)) {
     const now = funciones.find(f => f.funcion === name);
     if (!now) { perdidas.push(name); failures.push({ name: `Se perdió la funcionalidad "${name}"`, error: `ya no está su prueba (${l.archivo}). Recuperala; si el dueño decidió sacarla: node scripts/qa.js --quitar "${name}"`, where: l.archivo }); } else if (now.ok && l.pruebas != null && now.pruebas != null && now.pruebas < l.pruebas) {
+      now.ok = false;
       failures.push({ name: `"${name}" perdió pruebas`, error: `tenía ${l.pruebas} y pasan ${now.pruebas}. Recuperalas; si el dueño lo decidió: node scripts/qa.js --quitar "${name}"`, where: now.archivo });
     }
   }
   const next = { ...lock };
   for (const f of funciones) if (f.ok) next[f.funcion] = { archivo: f.archivo, pruebas: f.pruebas == null ? null : Math.max(f.pruebas, (lock[f.funcion] || {}).pruebas || 0) };
   const sorted = Object.fromEntries(Object.entries(next).sort(([a], [b]) => a.localeCompare(b)));
-  if ((Object.keys(sorted).length || fs.existsSync(LOCK)) && JSON.stringify(sorted) !== JSON.stringify(json(LOCK, null))) fs.writeFileSync(LOCK, `${JSON.stringify(sorted, null, 2)}\n`);
-
   const extra = revisarCodigo(funciones);
+  for (const where of extra.sinQa) failures.push({name:'Sin QA',error:'Falta una prueba con @archivos',where});
+  for (const where of extra.sinFlags) failures.push({name:'Sin flags',error:'Falta instrumentar con paso o flag',where});
+  if (!failures.length && (Object.keys(sorted).length || fs.existsSync(LOCK)) && JSON.stringify(sorted) !== JSON.stringify(json(LOCK, null))) fs.writeFileSync(LOCK, `${JSON.stringify(sorted, null, 2)}\n`);
   matriz([...funciones, ...perdidas.map(n => ({ funcion: n, criterio: 'SE PERDIÓ: ya no está su prueba', archivos: [], archivo: lock[n].archivo, pruebas: 0, riesgo: 'alto', ok: false }))], extra);
   return { ok: !failures.length, tests: cfg.cmd ? null : tests, pass: cfg.cmd ? null : pass, ms: Date.now() - started, output, failures, funciones: funciones.map(f => ({ funcion: f.funcion, riesgo: f.riesgo, ok: f.ok, pruebas: f.pruebas })), ...extra };
 }
@@ -252,7 +278,10 @@ saveFlags(res);
 const okF = res.funciones.filter(f => f.ok).length;
 const summary = `QA ${res.ok ? '✓ OK' : '✗ FALLÓ'}${res.tests != null ? ` — ${res.pass}/${res.tests} tests` : ''}${res.funciones.length ? ` · ${okF}/${res.funciones.length} funciones` : ''} en ${(res.ms / 1000).toFixed(1)}s`;
 const details = res.failures.map(f => `  ⚑ ${f.name}\n      ${f.error || '(sin mensaje)'}\n      @ ${f.where || '?'}`).join('\n');
-if (has('--json')) console.log(JSON.stringify({ ...res, output: undefined, summary }));
+if (has('--json')) {
+  console.log(JSON.stringify({ ...res, output: undefined, summary }));
+  if (!res.ok) process.exitCode = hook ? 2 : 1;
+}
 else if (res.ok) {
   console.log(summary);
   if (!hook && res.sinQa.length) console.log(`⚠ Sin QA: ${res.sinQa.join(', ')}`);

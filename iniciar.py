@@ -12,6 +12,7 @@ def iniciar():
     cli = argparse.ArgumentParser(description="Emoción entrevista · Modo prensa")
     cli.add_argument("--check", action="store_true", help="Comprobar el equipo sin descargar nada")
     cli.add_argument("--preparar", action="store_true", help="Preparar subtítulos y avisos de edad")
+    cli.add_argument("--rapido", action="store_true", help="Sumar el modelo de subtítulos liviano para vivos, 490 MB")
     cli.add_argument("--texto", action="store_true", help="Descargar XLM-T opcional")
     cli.add_argument("--sin-abrir", action="store_true")
     cli.add_argument("--puerto",type=int,default=0)
@@ -24,11 +25,11 @@ def iniciar():
         print("Revisá Python y los paquetes con --check.",", ".join(d["faltan"]+d["incompatibles"]))
         print("En el entorno virtual ejecutá python -m pip install -r requirements-prensa.txt")
         return 2
-    if args.preparar or args.texto:
+    if args.preparar or args.texto or args.rapido:
         errores = 0
-        for tipo in (["voz","edad"] if args.preparar else []) + (["texto"] if args.texto else []):
+        for tipo in (["voz","edad"] if args.preparar else ["voz"] if args.rapido else []) + (["texto"] if args.texto else []):
             try:
-                preparar(tipo)
+                preparar(tipo, rapido=args.rapido and tipo=="voz")
                 print("Listo",tipo)
             except Exception as exc:
                 flag(exc,"preparar "+tipo)

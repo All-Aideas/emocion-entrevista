@@ -19,6 +19,13 @@ Criterios que no cambian de una versión a otra.
 - El servidor permite rutas fijas, valida origen y limita el tamaño del cuerpo. Los flags
   de `prensa/flags.py` solo anotan nombres y clases de error. En el navegador el estilo
   del cartel de flags está permitido por su hash en la política de contenido.
+- Los textos de la pantalla van en `prensa/publico/textos.js`, siempre en los tres idiomas.
+  Python manda un código por aviso y la página lo traduce.
+- Medium no alcanza para un vivo largo en la compu de César: 12 s por bloque de unos 11 s.
+  Para vivos, small (`--rapido`). Los bloques se cortan en una pausa, no a tiempo fijo.
+- El ritmo se compara solo dentro de un idioma. Por debajo de 2,5 s los tiempos de Whisper
+  inventan aceleraciones.
+- La copia local y GitHub tienen historias de Git distintas. Se sube desde un clon aparte.
 - No subir material ni salidas de QA. Verificar el estado de Git y la rama antes
   de integrar cambios. Las historias local y pública eran distintas al iniciar el trabajo.
 

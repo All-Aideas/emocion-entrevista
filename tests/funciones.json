@@ -7,9 +7,17 @@
     "archivo": "tests/test_chequeo.py",
     "pruebas": 2
   },
+  "Cierre de la iteración": {
+    "archivo": "tests/cierre.test.js",
+    "pruebas": 7
+  },
   "Comparar voces con Chequeado": {
     "archivo": "tests/test_comparar_voces.py",
     "pruebas": 2
+  },
+  "Contracciones, elisiones y otros alfabetos": {
+    "archivo": "tests/test_prensa_idiomas_reales.py",
+    "pruebas": 27
   },
   "Cortar en trozos": {
     "archivo": "tests/test_trozos.py",
@@ -25,11 +33,11 @@
   },
   "Detectar rostros y advertir posible minoría": {
     "archivo": "tests/test_prensa_caras.py",
-    "pruebas": 6
+    "pruebas": 7
   },
   "Diagnóstico e instalación para prensa": {
     "archivo": "tests/test_prensa_equipo.py",
-    "pruebas": 5
+    "pruebas": 7
   },
   "Encontrar ffmpeg": {
     "archivo": "tests/test_programas.py",
@@ -91,6 +99,10 @@
     "archivo": "tests/test_prensa_texto.py",
     "pruebas": 7
   },
+  "Pantalla y controles de prensa": {
+    "archivo": "tests/test_prensa_pantalla.py",
+    "pruebas": 7
+  },
   "Pasar al reloj del video": {
     "archivo": "tests/test_reloj.py",
     "pruebas": 4
@@ -117,10 +129,22 @@
   },
   "Registro local sin datos": {
     "archivo": "tests/test_prensa_flags.py",
-    "pruebas": 2
+    "pruebas": 5
+  },
+  "Remuestreo de audio en segundo plano": {
+    "archivo": "tests/audio.test.js",
+    "pruebas": 3
   },
   "Reproducir el resultado": {
     "archivo": "tests/test_reproducir.py",
+    "pruebas": 4
+  },
+  "Ritmo del habla": {
+    "archivo": "tests/test_prensa_ritmo.py",
+    "pruebas": 6
+  },
+  "Ritmo y cortes de bloque": {
+    "archivo": "tests/ritmo.test.js",
     "pruebas": 4
   },
   "Sensibilidad de los pesos": {
@@ -133,11 +157,19 @@
   },
   "Servidor local aislado": {
     "archivo": "tests/test_prensa_servidor.py",
-    "pruebas": 3
+    "pruebas": 4
+  },
+  "Sincronizar una rama de revisión": {
+    "archivo": "tests/test_sincronizar.py",
+    "pruebas": 13
   },
   "Sonrisas por tema": {
     "archivo": "tests/test_sonrisas.py",
     "pruebas": 3
+  },
+  "Textos de la pantalla en tres idiomas": {
+    "archivo": "tests/textos.test.js",
+    "pruebas": 4
   },
   "Transcribir por idioma con glosario y reloj": {
     "archivo": "tests/test_prensa_idioma.py",

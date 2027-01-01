@@ -42,3 +42,34 @@ def test_lanzador_y_asistentes():
 def test_version_incompatible(monkeypatch):
     monkeypatch.setattr(equipo,"version",lambda k:"0.0.1" if k=="numpy" else None)
     assert "numpy" in equipo.diagnostico()["incompatibles"]
+
+def test_hilos_segun_procesador(monkeypatch):
+    for cpu,hilos in ((2,4),(8,4),(12,6),(16,8),(64,8),(None,4)):
+        monkeypatch.setattr(equipo.os,"cpu_count",lambda:cpu)
+        assert equipo.hilos()==hilos
+
+def test_modelo_pesado_avisa_y_rapido_lo_resuelve(tmp_path,monkeypatch):
+    monkeypatch.setattr(equipo,"CACHE",tmp_path)
+    def crear(nombre):
+        p=tmp_path/("models--Systran--faster-whisper-"+nombre)/"snapshots"/"abc"
+        p.mkdir(parents=True)
+        for f in ("config.json","model.bin","tokenizer.json","vocabulary.txt"):
+            (p/f).write_bytes(b"ok")
+    crear("medium")
+    claves=lambda:[c for c,_ in equipo.diagnostico()["codigos"]]
+    assert "pesado" in claves()
+    pedidos=[]
+    import huggingface_hub
+    def bajar(repo_id,**k):
+        pedidos.append(repo_id)
+        crear("small")
+    monkeypatch.setattr(huggingface_hub,"snapshot_download",bajar)
+    equipo.preparar("voz")
+    assert pedidos==[]
+    equipo.preparar("voz",rapido=True)
+    assert pedidos==["Systran/faster-whisper-small"]
+    assert "pesado" not in claves() and "small" in equipo.diagnostico()["voz"]["modelo"]
+    equipo.preparar("voz",rapido=True)
+    assert len(pedidos)==1
+    d=equipo.diagnostico()
+    assert len(d["codigos"])==len(d["avisos"])

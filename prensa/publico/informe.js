@@ -69,7 +69,36 @@
     if(tipo==='archivo' && cola>=2)return 'esperar'
     return cola>=3?'informar':'seguir'
   })
-  const api={youtube,reloj,srt,csv,cambios,seguir,agrupar,regular}
+  // Cada idioma arma palabras de otro largo. Comparar alemán con español por palabras engaña.
+  const ritmos=paso('Comparar ritmo',frases=>{
+    const grupos=new Map()
+    for(const f of frases) if(f.ritmo)grupos.set(f.idioma,[...(grupos.get(f.idioma)||[]),f])
+    const habitual=[], cambios=[]
+    for(const [idioma,lista] of grupos){
+      if(lista.length<4)continue
+      const base=mediana(lista.map(f=>f.ritmo))
+      habitual.push({idioma,ritmo:Math.round(base),frases:lista.length})
+      for(const f of lista){
+        const cambio=Math.round(100*(f.ritmo/base-1))
+        if(Math.abs(cambio)>=30)cambios.push({inicio:f.inicio,idioma,ritmo:f.ritmo,cambio})
+      }
+    }
+    return {habitual,cambios:cambios.sort((a,b)=>a.inicio-b.inicio)}
+  })
+  // Un corte fijo parte palabras al medio. Se busca el tramo de 200 ms más callado
+  // de los últimos 2,5 s. Solo vale si es claramente más bajo que el bloque.
+  const corte=paso('Cortar en una pausa',x=>{
+    const paso100=1600, desde=x.length-40000
+    if(desde<80000)return x.length
+    const energia=(a,b)=>{let e=0;for(let i=a;i<b;i++)e+=x[i]*x[i];return e/(b-a)}
+    let mejor=Infinity, donde=x.length
+    for(let i=desde;i+3200<=x.length;i+=paso100){
+      const e=energia(i,i+3200)
+      if(e<mejor){mejor=e;donde=i+1600}
+    }
+    return mejor<energia(0,x.length)*.1?donde:x.length
+  })
+  const api={ritmos,corte,youtube,reloj,srt,csv,cambios,seguir,agrupar,regular}
   if(typeof module==='object') module.exports=api
   else root.Informe=api
 })(globalThis)

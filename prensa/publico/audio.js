@@ -1,5 +1,11 @@
 // AudioWorklet. Se procesa en el reloj de la fuente, aun si la pestaña pasa al fondo.
-// La frontera instrumentada está en paso('Recibir audio', ...) de estudio.js.
+// El hilo de audio no tiene DOM. Se envía un único aviso al hilo de la interfaz.
+function flag(nodo,err){
+  nodo.fin=true
+  const donde=String(err.stack).match(/audio\.js:\d+/)?.[0] || 'audio.js'
+  nodo.port.postMessage({error:'Muestras.process',donde})
+  return false
+}
 class Muestras extends AudioWorkletProcessor {
   constructor(){
     super()
@@ -21,6 +27,7 @@ class Muestras extends AudioWorkletProcessor {
     for(let j=0;j<canales[0].length;j++){
       let x=0
       for(const c of canales) x+=c[j]/canales.length
+      if(!Number.isFinite(x))return flag(this,new RangeError('Muestra inválida'))
       this.total+=x
       this.n++
       this.fase+=16000

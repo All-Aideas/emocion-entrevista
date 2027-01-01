@@ -5,8 +5,9 @@
 Abrí **prensa.bat** en Windows o ejecutá `python iniciar.py` con el entorno preparado.
 Elegí archivo, YouTube, pestaña o cámara. El navegador procesa la fuente junto con un servidor
 local. Elegí el idioma para mejorar la transcripción y el análisis de palabras.
+La pantalla está en español, inglés y portugués.
 
-**Para instalar con una IA**, dale el enlace de esta rama y este pedido.
+**Para instalar con una IA**, dale el enlace de este repositorio y este pedido.
 
 > Instalá y abrí Emoción entrevista en esta computadora. Seguí la sección de instalación de
 > AGENTS.md o CLAUDE.md. Verificá primero el equipo y reutilizá lo que ya tengo. Probá el

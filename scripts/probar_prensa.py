@@ -37,7 +37,7 @@ def prueba(clip):
                   "--auto-accept-this-tab-capture","--autoplay-policy=no-user-gesture-required"])
         print("Chrome",browser.version,flush=True)
         errores=[]
-        g=browser.new_page(viewport=dict(width=1360,height=900))
+        g=browser.new_page(viewport=dict(width=1360,height=900),locale="es-AR")
         g.on("pageerror",lambda e:errores.append(str(e)))
         g.on("console",lambda m:print(m.type,m.text[:180],flush=True) if m.type in ("warning","error") else None)
         g.goto(url)

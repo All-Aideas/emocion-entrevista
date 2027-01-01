@@ -18,6 +18,8 @@ header{background:#0e2444;color:white}
 .marca{font-weight:680;letter-spacing:-.5px;font-size:1.16rem}
 .marca svg{color:#67d8cf}
 .estado{color:#f2f8ff;background:#193558;border:1px solid #40597b;min-height:36px}
+select.estado{background:#193558;color:#f2f8ff;padding:.3rem .5rem}
+select.estado option{background:#193558;color:#f2f8ff}
 .estado:not(:disabled):hover{color:white;border-color:#6edfd1}
 .estado i{background:#f8c65a;width:8px;height:8px;border-radius:50%}
 .estado.ok i{background:#67d8af}

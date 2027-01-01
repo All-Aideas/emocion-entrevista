@@ -6,77 +6,79 @@
 <title>Emoción entrevista · Modo prensa</title>
 <link rel="stylesheet" href="/prensa.css">
 <script defer src="/flags.js"></script>
+<script defer src="/textos.js"></script>
 <script defer src="/informe.js"></script>
 <script defer src="/estudio.js"></script>
 </head>
 <body>
-<header><div class="ancho barra"><div class="marca"><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 13v6m7-13v20m7-23v26m7-20v14m7-10v6"/></svg>Emoción entrevista</div><button id="equipo" class="estado" type="button"><i></i> Mi equipo</button></div></header>
+<header><div class="ancho barra"><div class="marca"><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 13v6m7-13v20m7-23v26m7-20v14m7-10v6"/></svg>Emoción entrevista</div><div class="linea"><select id="pantalla" class="estado" aria-label="Idioma de la pantalla" data-ta="pantalla"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="pt" lang="pt">Português</option></select><button id="equipo" class="estado" type="button"><i></i> <span data-t="equipo">Mi equipo</span></button></div></div></header>
 <main class="ancho">
-<div class="titulo"><div><p class="ceja">MODO PRENSA</p><h1>Revisión de audio y video</h1></div>
-<p id="estado" role="status">Comprobando el equipo…</p></div>
+<div class="titulo"><div><p class="ceja" data-t="ceja">MODO PRENSA</p><h1 data-t="h1">Revisión de audio y video</h1></div>
+<p id="estado" role="status" data-t="comprobando">Comprobando el equipo…</p></div>
 <div class="columnas">
 <section class="fuente panel">
-<h2>Fuente</h2>
+<h2 data-t="fuente">Fuente</h2>
 <fieldset id="opciones" disabled>
-<legend class="sr">Elegí cómo ingresar el material</legend>
+<legend class="sr" data-t="ingreso">Elegí cómo ingresar el material</legend>
 <div class="modos" id="modos">
-<button data-tipo="archivo" aria-pressed="true">Archivo</button><button data-tipo="youtube" aria-pressed="false">YouTube</button><button data-tipo="pantalla" aria-pressed="false">Pestaña</button><button data-tipo="camara" aria-pressed="false">Cámara</button>
+<button data-tipo="archivo" aria-pressed="true" data-t="mArchivo">Archivo</button><button data-tipo="youtube" aria-pressed="false" data-t="mYoutube">YouTube</button><button data-tipo="pantalla" aria-pressed="false" data-t="mPantalla">Pestaña</button><button data-tipo="camara" aria-pressed="false" data-t="mCamara">Cámara</button>
 </div>
 <div id="archivo">
-<label for="file" id="elegir"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg><strong id="nombre">Elegí un video o audio</strong><small>O arrastralo acá · MP4, WebM, MP3 o WAV</small><input id="file" type="file" accept="audio/*,video/*"></label>
+<label for="file" id="elegir"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg><strong id="nombre" data-t="elegir">Elegí un video o audio</strong><small data-t="arrastrar">O arrastralo acá · MP4, WebM, MP3 o WAV</small><input id="file" type="file" accept="audio/*,video/*"></label>
 </div>
-<div id="youtube" hidden><label for="url">Enlace de YouTube</label><div class="linea"><input type="url" id="url" placeholder="https://youtu.be/…"><button id="abrir">Abrir</button></div></div>
-<p id="ayuda">El archivo se analiza a medida que se reproduce.</p>
-<div class="linea idiomas"><label for="idioma">Idioma del audio</label>
-<select id="idioma"><option value="auto">Automático</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option></select></div>
-<details><summary>Subtítulos, glosario y video</summary>
-<label><input id="asr" type="checkbox" checked> Generar subtítulos</label>
-<label for="glosario">Nombres y términos para la transcripción</label>
-<input type="text" id="glosario" maxlength="240" placeholder="Separados por comas">
-<label><input type="checkbox" id="neural"> Usar XLM-T para el texto</label>
-<label><input type="checkbox" id="grabar"> Guardar vista protegida sin sonido</label>
-<small>El video WebM ocupa memoria hasta que lo descargues. Usalo en recortes cortos.</small>
+<div id="youtube" hidden><label for="url" data-t="enlace">Enlace de YouTube</label><div class="linea"><input type="url" id="url" placeholder="https://youtu.be/…"><button id="abrir" data-t="abrir">Abrir</button></div></div>
+<p id="ayuda" data-t="aArchivo">El archivo se analiza a medida que se reproduce.</p>
+<div class="linea idiomas"><label for="idioma" data-t="idiomaAudio">Idioma del audio</label>
+<select id="idioma"><option value="auto" data-t="auto">Automático</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option></select></div>
+<details><summary data-t="opciones">Subtítulos, glosario y video</summary>
+<label><input id="asr" type="checkbox" checked> <span data-t="asr">Generar subtítulos</span></label>
+<label for="glosario" data-t="glosario">Nombres y términos para la transcripción</label>
+<input type="text" id="glosario" maxlength="240" placeholder="Separados por comas" data-tp="comas">
+<label><input type="checkbox" id="neural"> <span data-t="neural">Usar XLM-T para el texto</span></label>
+<label><input type="checkbox" id="grabar"> <span data-t="grabar">Guardar vista protegida sin sonido</span></label>
+<small data-t="memoria">El video WebM ocupa memoria hasta que lo descargues. Usalo en recortes cortos.</small>
 </details>
 </fieldset>
-<button id="iniciar" class="primario" disabled>Empezar análisis</button>
-<div id="acciones" class="linea" hidden><button id="pausar">Pausar</button><button id="parar">Finalizar</button></div>
+<button id="iniciar" class="primario" disabled data-t="empezar">Empezar análisis</button>
+<div id="acciones" class="linea" hidden><button id="pausar" data-t="pausar">Pausar</button><button id="parar" data-t="finalizar">Finalizar</button></div>
 <p id="aviso" role="alert" hidden></p>
 </section>
 <section class="visor panel">
 <div class="escena">
-<canvas id="vista" width="768" height="432" aria-label="Video protegido en este equipo"></canvas>
-<div id="vacio"><svg width="48" height="48" viewBox="0 0 48 48" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" fill="none" aria-hidden="true"><path d="M5 16V9q0-4 4-4h7m16 0h7q4 0 4 4v7M5 32v7q0 4 4 4h7m16 0h7q4 0 4-4v-7M13 21v6m7-13v20m8-16v12m7-9v6"/></svg><b id="espera">Vista protegida</b><span id="pista">El análisis se procesa en tu equipo.</span></div>
-<div class="banda"><span id="caras">Imagen difuminada</span><time id="tiempo">00:00:00</time></div>
+<canvas id="vista" width="768" height="432" aria-label="Video protegido en este equipo" data-ta="lienzo"></canvas>
+<div id="vacio"><svg width="48" height="48" viewBox="0 0 48 48" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" fill="none" aria-hidden="true"><path d="M5 16V9q0-4 4-4h7m16 0h7q4 0 4 4v7M5 32v7q0 4 4 4h7m16 0h7q4 0 4-4v-7M13 21v6m7-13v20m8-16v12m7-9v6"/></svg><b id="espera" data-t="protegida">Vista protegida</b><span id="pista" data-t="local">El análisis se procesa en tu equipo.</span></div>
+<div class="banda"><span id="caras" data-t="difuminada">Imagen difuminada</span><time id="tiempo">00:00:00</time></div>
 </div>
-<p id="sub">Acá vas a ver los subtítulos a medida que avance el audio.</p>
+<p id="sub" data-t="subVacio">Acá vas a ver los subtítulos a medida que avance el audio.</p>
 </section>
 </div>
 <section class="panel senal">
-<div class="linea"><h2>Señal de voz</h2><span class="tag">Últimos 60 s</span></div>
+<div class="linea"><h2 data-t="senal">Señal de voz</h2><span class="tag" data-t="ultimos">Últimos 60 s</span></div>
 <div class="senal-grid">
-<div><small>Volumen RMS</small><strong id="db">—</strong> dBFS</div>
-<div><small>Tono fundamental</small><strong id="hz">—</strong> Hz</div>
-<canvas id="grafico" width="960" height="118" aria-label="Volumen por segundo, de menos 60 a 0 dBFS"></canvas>
+<div><small data-t="volumen">Volumen RMS</small><strong id="db">—</strong> dBFS</div>
+<div><small data-t="tono">Tono fundamental</small><strong id="hz">—</strong> Hz</div>
+<canvas id="grafico" width="960" height="118" aria-label="Volumen por segundo, de menos 60 a 0 dBFS" data-ta="grafico"></canvas>
 </div>
-<p>Se mide el audio completo. El ruido, la distancia al micrófono y los cambios de hablante pueden alterar ambos valores.</p>
+<p data-t="senalNota">Se mide el audio completo. El ruido, la distancia al micrófono y los cambios de hablante pueden alterar ambos valores.</p>
 </section>
 <div class="columnas resultados">
 <div class="lateral">
-<section class="panel"><h2>Cambios de voz</h2><p>Subidas frente a la mediana de los últimos 30 segundos con señal periódica. No indican nerviosismo por sí solas.</p><div id="picos" class="lista">Se necesitan al menos 5 segundos de referencia.</div></section>
-<section class="panel"><h2>Palabras y temas</h2><div id="pares" class="tags"></div><div id="palabras" class="tags">Esperando texto.</div><h3>Posibles muletillas</h3><div class="tags" id="muletillas">Sin coincidencias.</div><h3>Repeticiones seguidas</h3><div class="tags" id="repetidas">Sin coincidencias.</div></section>
+<section class="panel"><h2 data-t="cambios">Cambios de voz</h2><p data-t="cambiosNota">Subidas frente a la mediana de los últimos 30 segundos con señal periódica. No indican nerviosismo por sí solas.</p><div id="picos" class="lista" data-t="referencia">Se necesitan al menos 5 segundos de referencia.</div></section>
+<section class="panel"><h2 data-t="temas">Palabras y temas</h2><div id="pares" class="tags"></div><div id="palabras" class="tags" data-t="esperando">Esperando texto.</div><h3 data-t="muletillas">Posibles muletillas</h3><div class="tags" id="muletillas" data-t="sinCoincidencias">Sin coincidencias.</div><h3 data-t="repeticiones">Repeticiones seguidas</h3><div class="tags" id="repetidas" data-t="sinCoincidencias">Sin coincidencias.</div></section>
 </div>
-<section class="panel trans"><div class="linea"><h2>Transcripción</h2><span class="tag" id="cantidad">0 frases</span></div>
-<p id="metodo">La polaridad describe palabras, no a la persona.</p>
-<input id="buscar" type="search" aria-label="Buscar en la transcripción" placeholder="Buscar una frase o un tema">
-<div id="frases" class="lista">Cuando termines un archivo, tocá un tiempo para volver a escucharlo.</div>
+<section class="panel trans"><div class="linea"><h2 data-t="transcripcion">Transcripción</h2><span class="tag" id="cantidad">0 frases</span></div>
+<p id="metodo" data-t="polaridad">La polaridad describe palabras, no a la persona.</p>
+<p id="ritmo" data-t="ritmoVacio">El ritmo habitual aparece después de 4 frases medidas.</p>
+<input id="buscar" type="search" aria-label="Buscar en la transcripción" data-ta="buscarEn" placeholder="Buscar una frase o un tema" data-tp="buscar">
+<div id="frases" class="lista" data-t="frasesVacio">Cuando termines un archivo, tocá un tiempo para volver a escucharlo.</div>
 </section>
 </div>
 <section class="panel salida">
-<div><h2>Descargar resultados</h2><p>El texto puede incluir datos personales. Revisalo antes de compartirlo.</p></div>
-<div class="linea"><button id="json" disabled>Informe JSON</button><button id="csv" disabled>Voz CSV</button><button id="srt" disabled>Subtítulos SRT</button><button id="webm" hidden>Video WebM</button></div>
+<div><h2 data-t="descargar">Descargar resultados</h2><p data-t="personales">El texto puede incluir datos personales. Revisalo antes de compartirlo.</p></div>
+<div class="linea"><button id="json" disabled data-t="json">Informe JSON</button><button id="csv" disabled data-t="csv">Voz CSV</button><button id="srt" disabled data-t="srt">Subtítulos SRT</button><button id="webm" hidden data-t="webm">Video WebM</button></div>
 </section>
-<footer>Solo se protege esta vista. La fuente original y su emisión siguen intactas. Los números de cara identifican posiciones temporales en un plano. No identifican personas ni vinculan una cara con una voz.</footer>
+<footer data-t="pie">Solo se protege esta vista. La fuente original y su emisión siguen intactas. Los números de cara identifican posiciones temporales en un plano. No identifican personas ni vinculan una cara con una voz.</footer>
 </main>
-<dialog id="detalle"><form method="dialog"><button aria-label="Cerrar" class="cerrar">×</button></form><h2>Mi equipo</h2><div id="revision"></div><p>Los avisos de posible minoría son orientativos. La imagen completa permanece difuminada, incluso sin detector.</p></dialog>
+<dialog id="detalle"><form method="dialog"><button aria-label="Cerrar" data-ta="cerrar" class="cerrar">×</button></form><h2 data-t="equipo">Mi equipo</h2><div id="revision"></div><p data-t="menores">Los avisos de posible minoría son orientativos. La imagen completa permanece difuminada, incluso sin detector.</p></dialog>
 </body>
 </html>

@@ -1,0 +1,4 @@
+# Solo para desarrollo. Además requiere Chrome instalado.
+-r requirements.txt
+-r requirements-prensa.txt
+playwright>=1.48,<2

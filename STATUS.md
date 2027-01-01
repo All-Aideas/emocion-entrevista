@@ -1,5 +1,23 @@
 # Estado · 1 de enero de 2027
 
+## Revisión de Claude · 01/01/2027
+
+**Comprobado**
+- `node scripts/qa.js`: 234 de 234 pruebas, 47 funciones.
+- `python reproducir.py`: mismo resultado que el publicado.
+- Chrome con voz sintética y Whisper medium real. Archivo en español de 28 s y vivo simulado en
+  inglés de 27 s, sin tramos perdidos. Pantalla en tres idiomas a 1440, 768 y 390 px.
+
+**Con límites**
+- Vivo con medium: unos 12 s de proceso por bloque de unos 11 s con el idioma elegido, y más en
+  automático. En una transmisión larga se atrasa. El modelo liviano no se descargó ni se midió.
+- Portugués, francés, alemán e italiano: probados con texto, no con audio.
+
+**Falta**
+- Modelos reales de edad, XLM-T y MediaPipe. Vivo real de YouTube, cámara física y sesión larga.
+- Separar quién habla. El modo prensa mide la mezcla completa.
+- Prueba de César en su equipo antes de tocar el artifact. EMO-14 y EMO-16 siguen abiertas.
+
 ## Modo prensa · EMO-22, EMO-23 y EMO-24
 
 **Listo para revisión técnica.** La interfaz se inicia con `prensa.bat` o

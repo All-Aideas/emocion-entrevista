@@ -16,8 +16,8 @@ atribución son decisiones editoriales.
    **Compartir pestaña y analizar**. Indicá la pestaña correcta y activá el audio.
    Si la fuente ya está abierta, usá **Pestaña** directamente. **Cámara** pide permiso
    para imagen y micrófono. El navegador controla la autorización y qué audio permite capturar.
-4. Empezá el análisis. Se mide cada segundo. Los subtítulos llegan por bloques de diez
-   segundos más el tiempo que tarda el modelo. Desactivá los subtítulos en equipos lentos.
+4. Empezá el análisis. Se mide cada segundo. Los subtítulos llegan por bloques de hasta doce
+   segundos, cortados en una pausa, más el tiempo que tarda el modelo. Desactivá los subtítulos en equipos lentos.
    Si grabás una vista protegida, elegí un segmento corto por el consumo de memoria.
 5. Al finalizar, buscá palabras y tocá un tiempo para revisar el archivo. Otro toque en
    el mismo tiempo pausa la reproducción. Las transmisiones comparten el reloj de captura,
@@ -53,6 +53,11 @@ un binario propio. El navegador recomendado es Chrome o Edge de escritorio actua
 Los avisos de 4 procesadores lógicos, 8 GB de RAM, 2 GB disponibles y 3 GB de disco libre
 son orientativos para el perfil base. Un modelo más grande puede necesitar bastante más.
 
+**Vivos.** El modelo medium tardó 12 s por bloque de unos 11 s en un equipo de 16 procesadores
+lógicos, con el idioma elegido, y más en automático. En una transmisión larga se atrasa.
+Antes de cubrir un vivo sumá el modelo liviano con `python iniciar.py --rapido`, unos 490 MB,
+y reiniciá. Queda primero en la búsqueda. Todavía falta medirlo en este equipo.
+
 **Descargas.** El chequeo no descarga nada. Con `--preparar` se busca primero una copia
 de Whisper multilingüe en la caché local de Hugging Face. Se prefiere small, luego base,
 medium y tiny. Si falta, se pide small. También se solicita el estimador de edad.
@@ -86,7 +91,14 @@ Reiniciá el servidor para tomar las nuevas descargas. Los modelos conservan sus
   Los recuentos no equivalen a tiempo hablado por tema. Se omiten palabras que el ASR no transcribe.
 - Español, inglés, portugués, francés, alemán e italiano cuentan con perfiles propios.
   Los demás idiomas reconocidos en automático usan conteos básicos sin polaridad.
-  El léxico básico tiene cobertura limitada. [XLM-T](https://huggingface.co/cardiffnlp/twitter-xlm-roberta-base-sentiment)
+  El léxico básico tiene cobertura limitada. Reconoce contracciones y elisiones, como
+  «isn't», «l'eau» o «dell'acqua», y no toma un saludo como opinión. En chino, japonés,
+  tailandés y otras lenguas sin espacios no se cuentan palabras.
+- El ritmo es la cantidad de palabras por minuto de cada frase de 2,5 segundos o más y al
+  menos cinco palabras. Se compara con la mediana de la grabación en el mismo idioma, desde
+  cuatro frases, y se marca una diferencia de 30 % o más. Mezcla hablantes y depende de los
+  tiempos que estima Whisper. No compares idiomas entre sí: el alemán une palabras.
+- [XLM-T](https://huggingface.co/cardiffnlp/twitter-xlm-roberta-base-sentiment)
   es opcional, fue ajustado en publicaciones de redes y requiere validación periodística.
 - Para evitar exponer caras, la vista se genera desde una miniatura de 16 × 9 píxeles
   con desenfoque. Se superponen máscaras opacas. Se intenta muestrear dos cuadros por
@@ -95,7 +107,8 @@ Reiniciá el servidor para tomar las nuevas descargas. Los modelos conservan sus
   emoción. Los números se enlazan por cercanía. Pueden cambiar o intercambiarse en un corte.
 - [TinyLens](https://huggingface.co/tinylens/age-classifier-small) es opcional.
   Se usa un recorte por detección y nueve grupos de edad aparente. Con confianza máxima
-  menor a 0,5 se marca incertidumbre. Con masa de al menos 0,15 en los grupos de
+  menor a 0,5 se marca incertidumbre, salvo que los grupos de 0 a 19 sumen la mitad o más.
+  En ese caso se marca posible minoría. Con masa de al menos 0,15 en los grupos de
   0 a 19 se marca posible minoría. Si la masa en 30 o más es menor que 0,85 también
   se marca incertidumbre. Son criterios de revisión, sin calibración local. Todas las
   caras permanecen ocultas. Una estimación no establece la edad de nadie.
@@ -128,10 +141,12 @@ audio si encuentra FFmpeg. No lo ejecutes con material privado.
 
 Ask your local coding assistant to follow the installation steps in AGENTS.md.
 Run `python iniciar.py --check` and then `python iniciar.py` in the prepared environment.
-The interface is in Spanish. Select **Archivo** for a local recording, **Pestaña**
-for a browser tab with audio, or **Cámara** for a webcam and microphone. For YouTube,
-open the link and share the correct tab with audio enabled. Choose **English** under
-**Idioma del audio** and start with **Empezar análisis**. Click **Finalizar** to finish.
+The interface follows your browser language and can be switched between English, Spanish
+and Portuguese at the top. Select **File** for a local recording, **Tab** for a browser tab
+with audio, or **Camera** for a webcam and microphone. For YouTube, open the link and share
+the correct tab with audio enabled. Choose the **Audio language** and click
+**Start analysis**. Click **Finish** to end. For live sources add the lighter subtitle
+model first with `python iniciar.py --rapido`, about 490 MB. Terminal messages are in Spanish.
 
 Use the time links to review changes in pitch and volume against the original recording.
 Export JSON, CSV, SRT or a silent blurred WebM. The timeline describes the mixed signal.

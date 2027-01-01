@@ -1,0 +1,2 @@
+# cmd.exe puede fallar con saltos de línea de Linux
+*.bat text eol=crlf

@@ -51,3 +51,11 @@ def test_preprocesamiento_y_cautela():
     assert riesgo(im,m)=="incierto"
     m.run=lambda *a:(_ for _ in ()).throw(RuntimeError("falló"))
     assert riesgo(im,m)=="sin estimar"
+
+def test_menor_repartido_entre_grupos_no_queda_incierto():
+    """Ningún grupo llega a 0,5, pero casi toda la estimación cae entre 0 y 19 años."""
+    p=np.array([.1,.42,.43,.01,.01,.01,.01,.005,.005])
+    class Red:
+        def run(self,*_):
+            return [np.log(p)[None]]
+    assert riesgo(Image.new("RGB",(55,55)),Red())=="posible menor"

@@ -1,6 +1,24 @@
 # BITÁCORA
 Qué se decidió y qué se corrigió. Lo nuevo va arriba. Lo que no tiene fecha es del 26/12/2026.
 
+## 01/01/2027 · Revisión del modo prensa · 🟠 Claude
+
+- Se revisó la rama `prensa-local-rji` (41d17c5) y la segunda tanda de ChatGPT que había quedado
+  solo en la carpeta: diagnóstico de fallas con archivo y línea, pruebas de pantalla, QA más
+  estricto y `scripts/sincronizar.py`. Se sube todo junto.
+- **Error corregido:** «This isn't good» salía positivo. Tampoco se entendían «keine», «aucun»
+  o «nem», y un saludo contaba como opinión positiva.
+- **Error corregido:** en francés, italiano e inglés aparecían como temas «c'est», «l'eau» o
+  «we're». El hindi se partía en letras y el chino contaba frases enteras como palabras.
+- **Error corregido:** una cara repartida entre 3-9 y 10-19 años quedaba «incierta» y no
+  «posible menor». La imagen siempre estuvo difuminada.
+- **Error corregido:** los subtítulos usaban 4 hilos fijos y tardaban más que el audio. Ahora
+  usan hasta 8, se avisa antes de un vivo con medium y `--rapido` suma el modelo liviano.
+- El audio se corta en una pausa y no cada 10 segundos exactos, que partía palabras.
+- Nuevo: ritmo en palabras por minuto, comparado solo dentro del mismo idioma.
+- Nuevo: pantalla en español, inglés y portugués. RJI pide que la use cualquier periodista de EE. UU.
+- No se tocaron el artifact, `docs/` ni el cálculo del ensayo original.
+
 ## 01/01/2027 · Modo prensa · ChatGPT
 
 - EMO-22. Se separaron el análisis de señal, la transcripción multilingüe con glosario

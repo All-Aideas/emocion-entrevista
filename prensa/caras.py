@@ -30,6 +30,9 @@ def riesgo(recorte, red):
             raise ValueError("Salida inesperada")
         p = np.exp(logits-logits.max())
         p /= p.sum()
+        # Un chico puede repartirse entre 3-9 y 10-19 sin que ningún grupo llegue a la mitad.
+        if p[:3].sum() >= .5:
+            return "posible menor"
         if p.max() < .5:
             return "incierto"
         if p[:3].sum() >= .15:
