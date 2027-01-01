@@ -22,6 +22,7 @@ _La arma `node scripts/qa.js` a partir de las pruebas. No se edita a mano._
 | Índice de tensión | 50 es lo habitual de cada persona, un momento fuerte sube y el ruido no parece tensión | analisis/nucleo.py | `tests/test_tension.py` | 8 | ✓ pasa |
 | Informe de prensa y captura | Solo admite enlaces de YouTube válidos, SRT limpio, picos relativos, identidades temporales y exportación auditable | prensa/publico/informe.js, prensa/publico/estudio.js, prensa/publico/audio.js | `tests/prensa.test.js` | 6 | ✓ pasa |
 | Informe por tema | Cada segundo cae en su tema, usa la transcripción si está y si no los números, y muestra el resumen | analisis/informe.py | `tests/test_informe.py` | 4 | ✓ pasa |
+| Medir la precisión de la transcripción | Cuenta palabras cambiadas, omitidas y agregadas contra un texto escrito a mano, sin castigar mayúsculas ni puntuación | scripts/precision.py | `tests/test_precision.py` | 4 | ✓ pasa |
 | Medir preguntas | Cada pregunta queda con la tensión del que responde, hasta la pregunta siguiente; sin respuesta no se cuenta | analisis/nucleo.py | `tests/test_preguntas.py` | 4 | ✓ pasa |
 | Medir voz y texto con modelos | Con modelos de mentira: no pierde palabras, elige la carga negativa y mide volumen y tono. Los modelos reales sólo corren en Colab | analisis/modelos.py | `tests/test_modelos.py` | 4 | ✓ pasa |
 | Notebook de Colab | El notebook publicado lleva el mismo código que analisis/, y sus celdas traen el audio, miden y exportan | analisis/armar.py, analisis/celda_audio.py, analisis/celda_analisis.py, analisis/celda_salida.py | `tests/test_notebook.py` | 7 | ✓ pasa |
@@ -74,6 +75,7 @@ _La arma `node scripts/qa.js` a partir de las pruebas. No se edita a mano._
 | Índice de tensión | alto | ✓ pasa | Ninguna |
 | Informe de prensa y captura | alto | ✓ pasa | Ninguna |
 | Informe por tema | alto | ✓ pasa | Ninguna |
+| Medir la precisión de la transcripción | alto | ✓ pasa | Ninguna |
 | Medir preguntas | alto | ✓ pasa | Ninguna |
 | Medir voz y texto con modelos | alto | ✓ pasa | Ninguna |
 | Notebook de Colab | alto | ✓ pasa | Ninguna |

@@ -3,7 +3,7 @@
 ## Revisión de Claude · 01/01/2027
 
 **Comprobado**
-- `node scripts/qa.js`: 234 de 234 pruebas, 47 funciones.
+- `node scripts/qa.js`: 238 de 238 pruebas, 48 funciones.
 - `python reproducir.py`: mismo resultado que el publicado.
 - Chrome con voz sintética y Whisper medium real. Archivo en español de 28 s y vivo simulado en
   inglés de 27 s, sin tramos perdidos. Pantalla en tres idiomas a 1440, 768 y 390 px.
@@ -16,6 +16,7 @@
 **Falta**
 - Modelos reales de edad, XLM-T y MediaPipe. Vivo real de YouTube, cámara física y sesión larga.
 - Separar quién habla. El modo prensa mide la mezcla completa.
+- Validación en inglés con la audiencia de Huang. Protocolo listo en `VALIDACION.md`, sin medir.
 - Prueba de César en su equipo antes de tocar el artifact. EMO-14 y EMO-16 siguen abiertas.
 
 ## Modo prensa · EMO-22, EMO-23 y EMO-24

@@ -1,5 +1,11 @@
 # Emoción entrevista · Modo prensa
 
+### Validación con un caso real · 01/01/2027
+
+- Medir el error por palabra contra un texto escrito a mano y contar aparte las negaciones perdidas.
+- Fragmentos, umbrales y controles fijados antes de medir, en [VALIDACION.md](VALIDACION.md). Publicar también lo que falle.
+- Lectura de labios: experimento separado. No entra en la herramienta sin código y pesos de uso libre y sin pasar el control.
+
 ### Idiomas, ritmo y vivos · 01/01/2027 · Revisión de Claude
 
 - Una negación contraída («isn't», «n'est pas», «keine») invierte la polaridad. Un saludo no opina.

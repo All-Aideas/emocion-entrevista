@@ -1,6 +1,13 @@
 # BITÁCORA
 Qué se decidió y qué se corrigió. Lo nuevo va arriba. Lo que no tiene fecha es del 26/12/2026.
 
+## 01/01/2027 · Protocolo de validación en inglés · 🟠 Claude
+
+- Caso elegido: Jensen Huang ante el Senado, 3/12/2026. Es el único testigo que figura y se lo ve de frente.
+- `scripts/precision.py` mide el error por palabra y avisa si se perdió un «no».
+- Lectura de labios: hay código y papers, pero el error ronda 39 % fuera del laboratorio. Queda como experimento aparte.
+- Sigue: prueba local de César el 2/1 y cargar los resultados en `VALIDACION.md`.
+
 ## 01/01/2027 · Revisión del modo prensa · 🟠 Claude
 
 - Se revisó la rama `prensa-local-rji` (41d17c5) y la segunda tanda de ChatGPT que había quedado

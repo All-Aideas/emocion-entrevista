@@ -75,6 +75,10 @@
     "archivo": "tests/test_informe.py",
     "pruebas": 4
   },
+  "Medir la precisión de la transcripción": {
+    "archivo": "tests/test_precision.py",
+    "pruebas": 4
+  },
   "Medir preguntas": {
     "archivo": "tests/test_preguntas.py",
     "pruebas": 4
