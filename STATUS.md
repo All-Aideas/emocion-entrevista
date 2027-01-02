@@ -1,5 +1,26 @@
 # Estado · 1 de enero de 2027
 
+## QA por función · 02/01/2027 · Claude
+
+- Hecho: `node scripts/qa.js` avisa qué funciones no ejecuta ninguna prueba y ya no acepta un flag escrito como texto.
+- Comprobado en Linux. Las pruebas del verificador pasan; 10 pruebas de video y navegador no corrieron bien en ese equipo,
+  igual que antes del cambio.
+- Falta: correrlo en la compu de César (Windows) y decidir cuáles de las 19 funciones sin ejecutar necesitan prueba.
+
+## EMO-23 · Corrección de ChatGPT
+
+Revisión local con 244 de 244 pruebas en 48 funciones. El clip de voz en inglés
+exportó JSON, CSV, SRT y WebM y registró la revisión del modelo. La prueba de
+rostro y máscara usó un video de control independiente.
+
+La primera revisión dio por cerrada la detección de posibles menores sin cargar el
+modelo. La descarga por consola fallaba. Se verificó el archivo oficial por SHA-256,
+se instaló en la copia de trabajo y se ejecutó en CPU. El servidor recibió una imagen
+de prueba de scikit-image y devolvió una cara con estado «incierto». La prueba de
+Chrome verificó la cobertura de la cara y la pérdida de detalle en todos los cuadros
+del WebM. El caso «posible menor» también se probó con una respuesta simulada.
+Falta medir aciertos y omisiones en material autorizado con edades conocidas.
+
 ## Revisión de Claude · 01/01/2027
 
 **Comprobado**
@@ -14,7 +35,7 @@
 - Portugués, francés, alemán e italiano: probados con texto, no con audio.
 
 **Falta**
-- Modelos reales de edad, XLM-T y MediaPipe. Vivo real de YouTube, cámara física y sesión larga.
+- Modelos reales de XLM-T y MediaPipe. Vivo real de YouTube, cámara física y sesión larga.
 - Separar quién habla. El modo prensa mide la mezcla completa.
 - Validación en inglés con la audiencia de Huang. Protocolo listo en `VALIDACION.md`, sin medir.
 - Prueba de César en su equipo antes de tocar el artifact. EMO-14 y EMO-16 siguen abiertas.
@@ -46,7 +67,7 @@ del ensayo original. No se envió una postulación.
   histórico que requieren el video original.
 
 **Pendiente de campo.** La red de prueba no resolvió Hugging Face. Las integraciones
-de edad, XLM-T y MediaPipe se probaron con dobles, sin ejecutar sus pesos reales en
+de XLM-T y MediaPipe se probaron con dobles, sin ejecutar sus pesos reales en
 el modo prensa. Faltan una instalación limpia con Internet, un vivo real de YouTube,
 cámara física, sesión larga, entrevistas con voces superpuestas y validación por idioma
 y acento. No usar las estimaciones para identificar menores ni atribuir estados internos.

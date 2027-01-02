@@ -20,7 +20,7 @@ function repo(t) {
   const ruta = f => path.join(dir, f);
   const poner = (f,s) => fs.writeFileSync(ruta(f), s);
   for (const d of ['tests','scripts']) fs.mkdirSync(ruta(d));
-  fs.copyFileSync(path.join(__dirname,'../scripts/qa.js'), ruta('scripts/qa.js'));
+  for (const f of ['qa.js','cobertura.js']) fs.copyFileSync(path.join(__dirname,'../scripts',f), ruta('scripts/'+f));
   poner('tests/leer.test.js', caso);
   poner('leer.js',"const paso=(n,f)=>f; module.exports=paso('Leer',()=>1)");
   const correr = (ok=false) => {

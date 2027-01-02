@@ -1,5 +1,7 @@
 """Chequeo local. Solo --preparar y las opciones explícitas descargan modelos."""
 import ctypes
+from functools import lru_cache
+import hashlib
 import importlib.metadata as md
 import os
 from pathlib import Path
@@ -9,6 +11,9 @@ import sys
 from .flags import flag, paso
 
 CACHE = Path.home()/".cache"/"huggingface"/"hub"
+DIR_EDAD = Path(__file__).resolve().parents[1]/"modelos"/"edad"
+REVISION_EDAD = "38c205158782aedb60f43fe3c914c914e1541707"
+SHA_EDAD = "b95a484ce6cc54408671c9de8d2ee2ea238032a238fc1da22b1001b535fec559"
 MODELOS = {
     "voz": ["Systran/faster-whisper-"+v for v in ("small","base","medium","tiny")],
     "edad": ["tinylens/age-classifier-small"],
@@ -45,8 +50,38 @@ def ram():
     return None,None
 
 
+@lru_cache(maxsize=2)
+@paso
+def red_edad(archivo, modificacion=None):
+    """La fecha de modificación invalida la sesión si se reemplazan los pesos."""
+    datos=archivo.read_bytes()
+    if hashlib.sha256(datos).hexdigest()!=SHA_EDAD:
+        raise ValueError("Archivo ONNX incompleto o distinto de la revisión aprobada")
+    import numpy as np
+    import onnxruntime as ort
+    cfg=ort.SessionOptions()
+    cfg.intra_op_num_threads=2
+    sesion=ort.InferenceSession(datos, sess_options=cfg, providers=["CPUExecutionProvider"])
+    salida=sesion.run(None,{"pixel_values":np.zeros((1,3,224,224),dtype=np.float32)})[0]
+    if salida.shape!=(1,9) or not np.isfinite(salida).all():
+        raise ValueError("El modelo de edad no devolvió nueve valores finitos")
+    return sesion
+
+
 @paso
 def local(tipo):
+    if tipo=="edad":
+        base=CACHE/("models--"+MODELOS[tipo][0].replace("/","--"))/"snapshots"
+        for carpeta in (DIR_EDAD, *sorted(base.glob("*"))):
+            archivo=carpeta/"onnx"/"model.onnx"
+            if not archivo.is_file():
+                continue
+            try:
+                red_edad(archivo,archivo.stat().st_mtime_ns)
+                return carpeta
+            except Exception as exc:
+                flag(exc,"Validar pesos e inferencia de edad")
+        return None
     for repo in MODELOS[tipo]:
         base = CACHE/("models--"+repo.replace("/","--"))
         requerido = {"voz":("config.json","model.bin","tokenizer.json","vocabulary.txt"),
@@ -107,17 +142,21 @@ def diagnostico():
             p=None
         if tipo=="voz" and not versiones["faster-whisper"]:
             p=None
-        modelos[tipo] = {"modelo":p.parents[1].name[8:].replace("--","/"),"revision":p.name} if p else None
+        if tipo=="edad":
+            modelos[tipo] = {"modelo":MODELOS[tipo][0],"revision":REVISION_EDAD,"sha256":SHA_EDAD} if p else None
+        else:
+            modelos[tipo] = {"modelo":p.parents[1].name[8:].replace("--","/"),"revision":p.name} if p else None
     if not modelos["voz"]:
         avisar("sinvoz","Falta el modelo de subtítulos. Ejecutá python iniciar.py --preparar.")
     elif modelos["voz"]["modelo"].endswith("medium"):
         avisar("pesado","El modelo medium es preciso y lento. Para vivos sumá el liviano con python iniciar.py --rapido. Descarga unos 490 MB.")
     if not modelos["edad"]:
-        avisar("sinedad","Edad sin estimar. La vista sigue protegida.")
+        avisar("sinedad","Sin detección de posibles menores. Vista protegida. Ejecutá python iniciar.py --preparar-edad.")
+    arranca=compatible and not faltan and not incompatibles
     return dict(python=sys.version.split()[0],versiones=versiones,cpu=cpu,ram_gb=total,libre_gb=libre,
                 disco_gb=disco,ffmpeg=bool(shutil.which("ffmpeg") or shutil.which("ffmpeg",path=str(Path.home()/"bin"))),
                 ffprobe=bool(shutil.which("ffprobe")),faltan=faltan,incompatibles=incompatibles,
-                listo=compatible and not faltan and not incompatibles,
+                puede_iniciar=arranca, listo=arranca and modelos["edad"] is not None,
                 avisos=avisos,codigos=codigos,**modelos)
 
 
@@ -133,6 +172,7 @@ def preparar(tipo, rapido=False):
     opciones = {"edad":["onnx/model.onnx"],"voz":["model.bin","*.json","vocabulary.*"],
                 "texto":["*.json","sentencepiece.bpe.model","model.safetensors","pytorch_model.bin"]}
     snapshot_download(repo_id=MODELOS[tipo][0], cache_dir=CACHE, allow_patterns=opciones[tipo],
+                      **({"revision":REVISION_EDAD} if tipo=="edad" else {}),
                       token=False, max_workers=2)
     if not local(tipo) or (rapido and liviano not in str(local(tipo))):
         raise RuntimeError("Descarga incompleta")

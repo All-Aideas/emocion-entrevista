@@ -1,5 +1,16 @@
 # Emoción entrevista · Modo prensa
 
+### EMO-23 · Verificar la estimación de edad
+
+- La detección de posibles menores es un requisito. El desenfoque permanente y la
+  cobertura de todas las caras detectadas siguen activos aunque falle la estimación.
+- Antes de indicar que está lista, verificar la huella de los pesos, cargarlos con
+  ONNX Runtime en CPU y obtener nueve valores finitos. Si faltan, informar el modo
+  parcial desde el inicio. La revisión de edad debe devolver error en ese caso.
+- Admitir instalación sin red desde el archivo oficial, sin ejecutar código remoto.
+  Probar con una imagen de control que la ruta de caras usa el modelo. El rango
+  10 a 19 incluye adultos. Un aviso requiere revisión y no certifica una edad.
+
 ### Validación con un caso real · 01/01/2027
 
 - Medir el error por palabra contra un texto escrito a mano y contar aparte las negaciones perdidas.

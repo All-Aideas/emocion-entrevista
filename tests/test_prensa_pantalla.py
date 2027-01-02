@@ -146,3 +146,81 @@ def test_tres_idiomas(navegador, ancho):
 def test_fuentes_y_descargas(tmp_path, monkeypatch):
     monkeypatch.setattr(probar_prensa, "ROOT", tmp_path)
     probar_prensa.prueba(None)
+
+
+def test_aviso_persistente_sin_modelo(navegador):
+    browser, url = navegador
+    p = browser.new_page(locale="es-AR")
+    def parcial(route):
+        estado=route.fetch().json()
+        estado.update(edad=None, listo=False, puede_iniciar=True)
+        route.fulfill(json=estado)
+    p.route("**/estado", parcial)
+    p.goto(url)
+    p.wait_for_selector("#iniciar:enabled", timeout=9000)
+    assert "Sin estimación" in p.inner_text("#estado")
+    p.click('[data-tipo="youtube"]')
+    assert p.is_visible("#sinEdad") and "Sin detección" in p.inner_text("#sinEdad")
+    p.select_option("#pantalla","en")
+    assert "Limited mode" in p.inner_text("#sinEdad")
+    p.close()
+
+
+@pytest.mark.parametrize("simular", [False, True])
+def test_mascara_desde_primer_cuadro(navegador,tmp_path,simular):
+    """Fuente local conocida. La variante simulada controla la rama del aviso."""
+    import av
+    import json
+    import numpy as np
+    from skimage import data
+
+    fuente=tmp_path/"muestra.mp4"
+    imagen=data.astronaut()
+    with av.open(str(fuente),"w") as out:
+        pista=out.add_stream("libx264",rate=10)
+        pista.width=pista.height=512
+        pista.pix_fmt="yuv420p"
+        for _ in range(36):
+            out.mux(pista.encode(av.VideoFrame.from_ndarray(imagen,format="rgb24")))
+        out.mux(pista.encode())
+    browser, url=navegador
+    p=browser.new_page(locale="es-AR")
+    p.set_default_timeout(15000)
+    if simular:
+        p.route("**/caras",lambda r:r.fulfill(json={"motor":"control","cuerpos":[],"caras":[
+            {"x":.35,"y":.15,"w":.17,"h":.17,"estado":"posible menor"}]}))
+    p.goto(url)
+    p.wait_for_selector("#iniciar:enabled")
+    disponible=p.is_hidden("#sinEdad")
+    p.set_input_files("#file",str(fuente))
+    p.click("summary")
+    if p.is_checked("#asr"):
+        p.uncheck("#asr")
+    p.check("#grabar")
+    p.click("#iniciar")
+    p.wait_for_selector("#json:enabled")
+    for ext in ("webm","json"):
+        with p.expect_download() as descarga:
+            p.click("#"+ext)
+        descarga.value.save_as(tmp_path/("control."+ext))
+    d=json.loads((tmp_path/"control.json").read_text(encoding="utf8"))
+    estados=[c["estado"] for plano in d["planos"] for c in plano["caras"]]
+    assert estados and not any(x["tipo"]=="detector" for x in d["faltantes"])
+    if simular:
+        assert "posible menor" in estados and "posible menor" in p.inner_text("#caras")
+    elif disponible:
+        assert d["modelos"]["edad"]["sha256"] and "sin estimar" not in estados
+    else:
+        assert set(estados)=={"sin estimar"} and d["modelos"]["edad"] is None
+    # Zona central del rostro en el lienzo 768 x 432. Debe perder detalle incluso
+    # antes de que vuelva la respuesta del detector. La máscara es azul oscuro.
+    detalle=lambda x:float(np.mean(np.abs(np.diff(x.astype(float),axis=1))))
+    original=detalle(imagen[96:145,196:245])
+    assert original>4
+    with av.open(str(tmp_path/"control.webm")) as video:
+        assert not video.streams.audio
+        regiones=[frame.to_ndarray(format="rgb24")[81:122,334:374] for frame in video.decode(video=0)]
+    assert len(regiones)>3
+    assert max(map(detalle,regiones)) < original/2
+    assert any(np.max(np.abs(z.mean(axis=(0,1))-[17,40,70]))<8 for z in regiones)
+    p.close()
