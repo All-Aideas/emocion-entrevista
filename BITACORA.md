@@ -1,6 +1,18 @@
 # BITÁCORA
 Qué se decidió y qué se corrigió. Lo nuevo va arriba. Lo que no tiene fecha es del 26/12/2026.
 
+## 01/01/2027 · EMO-23 · Corrección de cierre · 🟢 ChatGPT
+
+- Error mío. Marqué hecha la detección de posibles menores sin probar los pesos reales.
+  Traté la protección general y las pruebas simuladas como evidencia suficiente. El
+  requisito original seguía vigente. Reabrí la tarea y corregí la guía de instalación.
+- La consola dio error de resolución de nombre 11001. Descargué el modelo oficial en
+  navegador, confirmé la huella, lo instalé localmente y verifiqué la inferencia.
+  Un archivo truncado o ausente ahora deja el equipo en modo parcial.
+- Se probó el video protegido en Chrome con un rostro de control y con un aviso
+  simulado. No se midió precisión en menores. Sigue pendiente la prueba del usuario
+  sobre la entrevista y el control de campo del vivo.
+
 ## 01/01/2027 · Protocolo de validación en inglés · 🟠 Claude
 
 - Caso elegido: Jensen Huang ante el Senado, 3/12/2026. Es el único testigo que figura y se lo ve de frente.

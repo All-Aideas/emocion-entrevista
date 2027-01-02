@@ -15,6 +15,10 @@ modificar el código, vincular Notion, editar datos ni publicar nada.
 3. Con ese intérprete ejecutá `python iniciar.py --check`. En todos los comandos usá la ruta
    del intérprete elegido en lugar de python si corresponde. El chequeo solo lee estado local.
    Informá Python, módulos faltantes o incompatibles, CPU, RAM disponible, disco y modelos.
+   Si devuelve 3, puede arrancar en modo parcial. Prepará la edad con
+   `python iniciar.py --preparar-edad`, repetí el chequeo y verificá el campo
+   `edad`. Si la descarga falla, seguí la sección «Verificar edad» de PRENSA.md.
+   No des por terminada esa función con pruebas simuladas o solo con la imagen difuminada.
    Si listo es verdadero, reutilizá el entorno. Una GPU, ffprobe y Node son opcionales para prensa.
 4. Si faltan paquetes o son incompatibles, explicá lo que vas a descargar. Creá un entorno con
    `python -m venv .venv` si hace falta. Desde ese momento usá su intérprete explícito,

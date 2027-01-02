@@ -22,6 +22,7 @@ def test_faltantes(monkeypatch):
 
 def test_perfiles_de_modelo(tmp_path,monkeypatch):
     monkeypatch.setattr(equipo,"CACHE",tmp_path)
+    monkeypatch.setattr(equipo,"DIR_EDAD",tmp_path/"edad")
     assert equipo.local("voz") is None
     p=tmp_path/"models--Systran--faster-whisper-small"/"snapshots"/"abc"
     p.mkdir(parents=True)
@@ -73,3 +74,29 @@ def test_modelo_pesado_avisa_y_rapido_lo_resuelve(tmp_path,monkeypatch):
     assert len(pedidos)==1
     d=equipo.diagnostico()
     assert len(d["codigos"])==len(d["avisos"])
+
+def test_edad_ausente_no_da_listo(tmp_path,monkeypatch):
+    monkeypatch.setattr(equipo,"CACHE",tmp_path)
+    monkeypatch.setattr(equipo,"DIR_EDAD",tmp_path/"edad")
+    d=equipo.diagnostico()
+    assert not d["listo"] and d["edad"] is None
+    assert "puede_iniciar" in d and any(c=="sinedad" for c,v in d["codigos"])
+
+def test_modelo_incompleto_no_se_usa(tmp_path,monkeypatch):
+    import pytest
+    monkeypatch.setattr(equipo,"CACHE",tmp_path)
+    monkeypatch.setattr(equipo,"DIR_EDAD",tmp_path/"edad")
+    archivo=tmp_path/"edad"/"onnx"/"model.onnx"
+    archivo.parent.mkdir(parents=True)
+    archivo.write_bytes(b"descarga cortada")
+    with pytest.raises(ValueError):
+        equipo.red_edad(archivo)
+    assert equipo.local("edad") is None
+    assert not equipo.diagnostico()["listo"]
+
+def test_edad_verificada_en_diagnostico(tmp_path,monkeypatch):
+    monkeypatch.setattr(equipo,"local",lambda k:tmp_path if k=="edad" else None)
+    monkeypatch.setattr(equipo,"version",lambda k:{"onnxruntime":"1.25","faster-whisper":"1.2.1"}.get(k,"2.1"))
+    d=equipo.diagnostico()
+    assert d["edad"]["modelo"]=="tinylens/age-classifier-small"
+    assert d["edad"]["revision"]==equipo.REVISION_EDAD

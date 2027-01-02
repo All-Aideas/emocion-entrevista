@@ -45,10 +45,11 @@
   })
   const diagnosticar=paso('Comprobar equipo',async()=>{
     equipo=await (await fetch('/estado')).json()
-    if(!window.AudioWorkletNode || !window.AudioContext || !equipo.listo)
+    if(!window.AudioWorkletNode || !window.AudioContext || !equipo.puede_iniciar)
       throw Error('Revisá el equipo y abrí el enlace local en Chrome o Edge.')
-    $('equipo').classList.add('ok')
-    poner('estado',equipo.voz?'listo':'soloVoz')
+    $('equipo').classList.toggle('ok',!!equipo.listo)
+    poner('estado',!equipo.edad?'sinEdad':equipo.voz?'listo':'soloVoz')
+    $('sinEdad').hidden=!!equipo.edad
     $('asr').checked=!!equipo.voz
     $('asr').disabled=!equipo.voz
     $('neural').disabled=!equipo.texto || !equipo.voz

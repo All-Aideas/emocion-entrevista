@@ -7,6 +7,11 @@ Elegí archivo, YouTube, pestaña o cámara. El navegador procesa la fuente junt
 local. Elegí el idioma para mejorar la transcripción y el análisis de palabras.
 La pantalla está en español, inglés y portugués.
 
+La vista protegida difumina toda la imagen y oculta las caras que encuentra. Para
+marcar posibles menores, el equipo verifica TinyLens al iniciar. Si falta, el lanzador
+de Windows intenta prepararlo. Si la pantalla dice **Modo parcial**, la estimación
+de edad está pendiente. [Preparación y límites](PRENSA.md#verificar-edad).
+
 **Para instalar con una IA**, dale el enlace de este repositorio y este pedido.
 
 > Instalá y abrí Emoción entrevista en esta computadora. Seguí la sección de instalación de

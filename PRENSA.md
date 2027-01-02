@@ -105,7 +105,7 @@ Reiniciá el servidor para tomar las nuevas descargas. Los modelos conservan sus
   segundo. La cascada frontal de scikit-image puede perder perfiles y caras pequeñas.
   MediaPipe agrega postura y coeficientes de apertura de boca y sonrisa, sin atribuir
   emoción. Los números se enlazan por cercanía. Pueden cambiar o intercambiarse en un corte.
-- [TinyLens](https://huggingface.co/tinylens/age-classifier-small) es opcional.
+- [TinyLens](https://huggingface.co/tinylens/age-classifier-small) es necesario para los avisos de posible minoría.
   Se usa un recorte por detección y nueve grupos de edad aparente. Con confianza máxima
   menor a 0,5 se marca incertidumbre, salvo que los grupos de 0 a 19 sumen la mitad o más.
   En ese caso se marca posible minoría. Con masa de al menos 0,15 en los grupos de
@@ -137,10 +137,28 @@ Con `--clip ruta.mp4` usa en cambio un video de control en inglés que contenga
 «water quality». Necesita Whisper y comprueba SRT y WebM, incluida la ausencia de
 audio si encuentra FFmpeg. No lo ejecutes con material privado.
 
+## Verificar edad
+
+Ejecutá `python iniciar.py --preparar-edad` y después `python iniciar.py --check`.
+Para dar por lista la estimación se exige una huella válida, una inferencia real de control
+y el campo `edad` con el modelo y la revisión. El chequeo devuelve 0 si está listo,
+2 si faltan requisitos de ejecución y 3 si puede abrir en modo parcial sin estimación.
+Los subtítulos y otros modelos tienen su propio estado. El lanzador de Windows intenta
+preparar el modelo de edad cuando recibe 3. El chequeo solo nunca descarga nada.
+
+Si la consola no se conecta, descargá [el archivo ONNX de la revisión verificada](https://huggingface.co/tinylens/age-classifier-small/blob/38c205158782aedb60f43fe3c914c914e1541707/onnx/model.onnx)
+con el navegador. Guardalo en `modelos/edad/onnx/model.onnx` dentro del proyecto.
+La huella SHA-256 debe ser `b95a484ce6cc54408671c9de8d2ee2ea238032a238fc1da22b1001b535fec559`.
+Reiniciá el servidor y comprobá **Mi equipo**. Los pesos quedan fuera de Git.
+El intervalo 10 a 19 años incluye edades a ambos lados de los 18. El aviso
+sirve para revisar el fragmento. Nunca habilita a mostrar el rostro.
+
 ## English quick start
 
 Ask your local coding assistant to follow the installation steps in AGENTS.md.
 Run `python iniciar.py --check` and then `python iniciar.py` in the prepared environment.
+Exit code 3 means age warnings are unavailable. Run `python iniciar.py --preparar-edad`,
+repeat the check and restart the server. The image remains blurred in limited mode.
 The interface follows your browser language and can be switched between English, Spanish
 and Portuguese at the top. Select **File** for a local recording, **Tab** for a browser tab
 with audio, or **Camera** for a webcam and microphone. For YouTube, open the link and share

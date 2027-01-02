@@ -10,10 +10,19 @@ if errorlevel 1 (
   exit /b 1
 )
 "%EJECUTOR%" iniciar.py --check 2>nul
+if "%ERRORLEVEL%"=="3" (
+  echo Falta verificar el modelo de edad. Preparando la descarga oficial de 16 MB...
+  "%EJECUTOR%" iniciar.py --preparar-edad
+  if errorlevel 1 (
+    echo Modo parcial. Imagen protegida, sin detectar posibles menores.
+  )
+  goto abrir
+)
 if errorlevel 1 (
   echo Hay requisitos pendientes. Mostrale el chequeo y AGENTS.md a tu asistente.
   pause
   exit /b 1
 )
+:abrir
 "%EJECUTOR%" iniciar.py
 if errorlevel 1 pause

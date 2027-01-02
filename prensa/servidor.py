@@ -7,7 +7,7 @@ from threading import Lock
 from urllib.parse import unquote
 import numpy as np
 
-from .equipo import diagnostico, hilos, local
+from .equipo import diagnostico, hilos, local, red_edad
 from .caras import detectar
 from .postura import modelos
 from .idioma import transcribir
@@ -34,8 +34,8 @@ def cargar(tipo):
         from faster_whisper import WhisperModel
         return WhisperModel(str(p), device="cpu", compute_type="int8", cpu_threads=hilos(), local_files_only=True)
     if tipo=="edad":
-        import onnxruntime as ort
-        return ort.InferenceSession(str(p/"onnx/model.onnx"),providers=["CPUExecutionProvider"])
+        archivo=p/"onnx/model.onnx"
+        return red_edad(archivo,archivo.stat().st_mtime_ns)
     from transformers import pipeline, AutoModelForSequenceClassification, AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(str(p),local_files_only=True,trust_remote_code=False)
     model = AutoModelForSequenceClassification.from_pretrained(str(p),local_files_only=True,trust_remote_code=False)

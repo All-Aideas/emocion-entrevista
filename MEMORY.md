@@ -3,6 +3,12 @@ Criterios que no cambian de una versión a otra.
 
 ## Modo prensa
 
+- EMO-23. La estimación de edad es un requisito. Para validarla, exigir `edad`
+  con revisión y huella, prueba real de inferencia y máscara en la exportación.
+  `puede_iniciar` admite uso parcial. No equivale a `listo`. La red puede fallar
+  solo en la consola. Comprobar también la vía de descarga oficial por navegador.
+  Los pesos se preparan en cada equipo y nunca se suben al repositorio.
+
 - Mantener `prensa/` separado del cálculo de referencia. No aplicar al material nuevo
   los nombres, la ropa, los temas, los pesos ni el reloj del ensayo histórico.
 - Se procesa PCM mono a 16 kHz desde AudioWorklet. El atajo de pasar una ruta de audio

@@ -37,7 +37,7 @@
   },
   "Diagnóstico e instalación para prensa": {
     "archivo": "tests/test_prensa_equipo.py",
-    "pruebas": 7
+    "pruebas": 10
   },
   "Encontrar ffmpeg": {
     "archivo": "tests/test_programas.py",
@@ -105,7 +105,7 @@
   },
   "Pantalla y controles de prensa": {
     "archivo": "tests/test_prensa_pantalla.py",
-    "pruebas": 7
+    "pruebas": 10
   },
   "Pasar al reloj del video": {
     "archivo": "tests/test_reloj.py",
