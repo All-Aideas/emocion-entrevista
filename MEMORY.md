@@ -55,6 +55,7 @@ Criterios que no cambian de una versión a otra.
 - Si cambia `nucleo.py`, `modelos.py` o `test_nucleo.py`, hay que rearmar el notebook: `cd analisis && python armar.py`.
 - El flag de Python es `@paso`, sin nombre, y está en `analisis/nucleo.py`. No va en funciones que se llaman por cada cuadro, porque llenan la pantalla, ni en las que entregan cuadros de a uno, porque diría OK antes de empezar.
 - Los guiones no hacen nada pesado al importarse, salvo `informe.py`, `datos_alivio.py`, `datos_gestos.py`, `datos_hud.py`, `datos_pagina.py` y `sensibilidad.py`, que leen los datos de la carpeta actual. En las pruebas se usa la carpeta `mini` de `tests/conftest.py`.
+- `scripts/qa.js` necesita `scripts/cobertura.js`: van siempre juntos.
 - `scripts/qa.js` tiene un cambio propio (`correrPython`, de a 4 a la vez). Si kit-allaideas lo reemplaza, el QA vuelve a tardar unos 2 minutos.
 - `ffmpeg` y `ffprobe` se llaman siempre con `programa("ffmpeg")`, nunca por el nombre solo. El QA se comprueba desde PowerShell: Git Bash suma carpetas al PATH y puede dar verde de más.
 - `armar.py` necesita `nbformat` (`pip install nbformat`).

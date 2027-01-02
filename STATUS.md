@@ -1,5 +1,12 @@
 # Estado · 1 de enero de 2027
 
+## QA por función · 02/01/2027 · Claude
+
+- Hecho: `node scripts/qa.js` avisa qué funciones no ejecuta ninguna prueba y ya no acepta un flag escrito como texto.
+- Comprobado en Linux. Las pruebas del verificador pasan; 10 pruebas de video y navegador no corrieron bien en ese equipo,
+  igual que antes del cambio.
+- Falta: correrlo en la compu de César (Windows) y decidir cuáles de las 19 funciones sin ejecutar necesitan prueba.
+
 ## EMO-23 · Corrección de ChatGPT
 
 Revisión local con 244 de 244 pruebas en 48 funciones. El clip de voz en inglés

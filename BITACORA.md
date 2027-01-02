@@ -1,6 +1,17 @@
 # BITÁCORA
 Qué se decidió y qué se corrigió. Lo nuevo va arriba. Lo que no tiene fecha es del 26/12/2026.
 
+## 02/01/2027 · El QA ve las funciones sin probar · 🟠 Claude
+
+- 🟢 ChatGPT mostró tres casos que el QA dejaba pasar: una función sin prueba ni flag al lado de otra
+  que sí tenía, un `flag(` escrito dentro de un texto y un paso que ninguna prueba usaba. Tenía razón.
+- `scripts/cobertura.js` mide qué funciones se ejecutan de verdad en las pruebas de Node y de Python.
+  Los seis casos quedaron en `tests/cobertura.test.js`.
+- Acá es un aviso y no frena: hay 19 funciones que ninguna prueba ejecuta, casi todas de modelos pesados,
+  del notebook y de las pruebas de navegador. Frena sólo con `{ "estricto": true }` en `qa.config.json`.
+- Límite: el código que corre en el navegador figura como «sin medir». Ejecutarse no prueba que esté bien.
+- Sigue: correr `node scripts/qa.js` en la compu de César, que actualiza `MATRIZ.md`.
+
 ## 01/01/2027 · EMO-23 · Corrección de cierre · 🟢 ChatGPT
 
 - Error mío. Marqué hecha la detección de posibles menores sin probar los pesos reales.

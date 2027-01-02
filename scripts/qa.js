@@ -16,9 +16,12 @@
 //
 // Corre solo: tests/*.test.js (node --test) y tests/test_*.py (pytest, o unittest si no está).
 // Para otro lenguaje, qa.config.json: { "cmd": "mvn -q test" }
+// Además mide qué funciones ejecutan las pruebas (scripts/cobertura.js). Lo que ninguna toca sale como aviso;
+// con { "estricto": true } en qa.config.json, falla.
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
+const { soloCodigo, iniciar } = require('./cobertura');
 
 const root = path.resolve(__dirname, '..');
 const has = n => process.argv.includes(n);
@@ -160,12 +163,9 @@ function revisarCodigo(funciones) {
     && !(/\.html$/i.test(f) && !/<script(?![^>]*\bsrc=)(?![^>]*json)[^>]*>\s*\S/i.test(read(path.join(root, f)))));
   return {
     sinQa: code.filter(f => !cubre.some(c => c === f || (c.endsWith('/') && f.startsWith(c)))),
-    sinFlags: code.filter(f => {
-      const fuente = read(path.join(root, f));
-      const codigo = f.endsWith('.py') ? fuente.replace(/^[ \t]*#.*$/gm,'')
-        : fuente.replace(/^[ \t]*\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,'');
-      return !/\bpaso\s*\(|@paso\b|\bflag\s*\(/i.test(codigo);
-    }),
+    // Sólo vale en el código: escrito en un comentario o en un texto no instrumenta nada.
+    sinFlags: code.filter(f => !/\bpaso\s*\(|@paso\b|\bflag\s*\(/i.test(soloCodigo(read(path.join(root, f)), f))),
+    code,
   };
 }
 
@@ -182,6 +182,9 @@ function matriz(funciones, extra) {
     ...(list.length ? list.map(f => `| ${c(f.funcion)} | ${f.riesgo} | ${estado(f)} | ${accion(f)} |`) : ['| — | — | — | — |'])];
   if (extra.sinQa.length) md.push('', '## Código sin QA', '', ...extra.sinQa.map(f => `- \`${f}\``));
   if (extra.sinFlags.length) md.push('', '## Código sin flags', '', ...extra.sinFlags.map(f => `- \`${f}\``));
+  const sueltas = extra.sinEjecutar || [];
+  if (sueltas.length) md.push('', `## Funciones que ninguna prueba ejecuta (${sueltas.length})`, '', ...Object.entries(sueltas.reduce((a, f) => { (a[f.archivo] = a[f.archivo] || []).push(f.funcion); return a; }, {})).map(([a, l]) => `- \`${a}\`: ${c(l.join(', '))}`));
+  if ((extra.sinMedir || []).length) md.push('', '## Código sin medir', '', 'Acá no se sabe qué ejecutan las pruebas (corre en el navegador, en otro lenguaje o ninguna lo carga):', '', ...extra.sinMedir.map(f => `- \`${f}\``));
   const text = `${md.join('\n')}\n`;
   const file = path.join(root, 'MATRIZ.md');
   if (read(file).replace(/\r\n/g, '\n') !== text) fs.writeFileSync(file, text);
@@ -205,6 +208,7 @@ async function run() {
     if (!cmdOk) failures.push({ name: cfg.cmd, error: output.trim().split('\n').slice(-5).join(' | '), where: '' });
   }
   let ran = 0;
+  const medicion = cfg.cmd ? null : iniciar(root, env);
   if (!cfg.cmd) await correrPython(files.filter(f => /(^|\/)(test_[^/]*|[^/]*_test)\.py$/.test(f)));
   for (const f of files) {
     const kind = cfg.cmd ? null : /\.test\.(c|m)?js$/.test(f) ? runNode : /(^|\/)(test_[^/]*|[^/]*_test)\.py$/.test(f) ? runPython : null;
@@ -224,7 +228,7 @@ async function run() {
   if (!lock || typeof lock !== 'object' || Array.isArray(lock) ||
       Object.values(lock).some(l => !l || !l.archivo || !(l.pruebas === null || Number.isInteger(l.pruebas)))) {
     failures.push({ name: 'Registro dañado', error: 'Recuperá tests/funciones.json antes de continuar', where: 'tests/funciones.json' });
-    return { ok:false, tests, pass, ms:Date.now()-started, failures, funciones, ...revisarCodigo(funciones) };
+    return { ok:false, tests, pass, ms:Date.now()-started, failures, funciones, sinQa: [], sinFlags: [], sinEjecutar: [], sinMedir: [] };
   }
   for (const f of funciones) {
     const defectos = [];
@@ -254,6 +258,9 @@ async function run() {
   for (const f of funciones) if (f.ok) next[f.funcion] = { archivo: f.archivo, pruebas: f.pruebas == null ? null : Math.max(f.pruebas, (lock[f.funcion] || {}).pruebas || 0) };
   const sorted = Object.fromEntries(Object.entries(next).sort(([a], [b]) => a.localeCompare(b)));
   const extra = revisarCodigo(funciones);
+  Object.assign(extra, medicion ? medicion.cerrar(extra.code, python()) : { sinEjecutar: [], sinMedir: extra.code });
+  delete extra.code;
+  if (cfg.estricto) for (const f of extra.sinEjecutar) failures.push({ name: `Ninguna prueba ejecuta ${f.funcion}`, error: 'Sumá un caso que la use y compruebe el resultado', where: `${f.archivo}:${f.linea}` });
   for (const where of extra.sinQa) failures.push({name:'Sin QA',error:'Falta una prueba con @archivos',where});
   for (const where of extra.sinFlags) failures.push({name:'Sin flags',error:'Falta instrumentar con paso o flag',where});
   if (!failures.length && (Object.keys(sorted).length || fs.existsSync(LOCK)) && JSON.stringify(sorted) !== JSON.stringify(json(LOCK, null))) fs.writeFileSync(LOCK, `${JSON.stringify(sorted, null, 2)}\n`);
@@ -276,7 +283,7 @@ if (hook && !shouldRun()) process.exit(0);
 const res = await run();
 saveFlags(res);
 const okF = res.funciones.filter(f => f.ok).length;
-const summary = `QA ${res.ok ? '✓ OK' : '✗ FALLÓ'}${res.tests != null ? ` — ${res.pass}/${res.tests} tests` : ''}${res.funciones.length ? ` · ${okF}/${res.funciones.length} funciones` : ''} en ${(res.ms / 1000).toFixed(1)}s`;
+const summary = `QA ${res.ok ? '✓ OK' : '✗ FALLÓ'}${res.tests != null ? ` — ${res.pass}/${res.tests} tests` : ''}${res.funciones.length ? ` · ${okF}/${res.funciones.length} funciones` : ''} ${(res.sinEjecutar || []).length ? ` · ⚠ ${res.sinEjecutar.length} sin ejecutar` : ''} en ${(res.ms / 1000).toFixed(1)}s`;
 const details = res.failures.map(f => `  ⚑ ${f.name}\n      ${f.error || '(sin mensaje)'}\n      @ ${f.where || '?'}`).join('\n');
 if (has('--json')) {
   console.log(JSON.stringify({ ...res, output: undefined, summary }));
@@ -285,6 +292,7 @@ if (has('--json')) {
 else if (res.ok) {
   console.log(summary);
   if (!hook && res.sinQa.length) console.log(`⚠ Sin QA: ${res.sinQa.join(', ')}`);
+  if (!hook && res.sinEjecutar.length) console.log(`⚠ Ninguna prueba ejecuta: ${res.sinEjecutar.slice(0, 15).map(f => `${f.funcion} (${f.archivo}:${f.linea})`).join(', ')}${res.sinEjecutar.length > 15 ? ` y ${res.sinEjecutar.length - 15} más en MATRIZ.md` : ''}`);
   if (!hook && res.sinFlags.length) console.log(`⚠ Sin flags: ${res.sinFlags.join(', ')}`);
 } else if (hook) {
   process.stderr.write(`${summary}\n${details}\nAlgo se rompió con el último cambio: arreglá el código, no la prueba. (Flags en qa/flags.json)\n`);

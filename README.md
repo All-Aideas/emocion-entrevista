@@ -196,7 +196,7 @@ Rastrea las 2 horas 20 minutos (unos 25 minutos en una computadora de dos núcle
 
 | Qué prueba | Comando |
 | --- | --- |
-| Todo el código, con datos chicos (necesita ffmpeg y Node) | `node scripts/qa.js` |
+| Todo el código, con datos chicos (necesita ffmpeg y Node). También avisa qué funciones no ejecuta ninguna prueba | `node scripts/qa.js` |
 | Cálculo, 23 pruebas (necesita ffmpeg) | `cd analisis && python -m pytest test_nucleo.py` |
 | Que el resultado sea el publicado | `python reproducir.py` |
 | La página: pantallas, rastreo en vivo, celular y asistente | `python web/qa_web.py` |
